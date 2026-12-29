@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Quadribol 2D - Estilo HaxBall</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-    body {
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
       background: #0f172a;
       color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      width: 100%;
+      height: 100%;
     }
     #hud {
       position: fixed;
@@ -76,10 +75,11 @@
     #joystick-zone {
       position: absolute;
       left: 16px;
-      bottom: 16px;
+      bottom: 24px;
       width: 150px;
       height: 150px;
       pointer-events: auto;
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -88,8 +88,8 @@
       width: 118px;
       height: 118px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.35);
       position: relative;
       display: flex;
       align-items: center;
@@ -99,19 +99,19 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: rgba(250, 204, 21, 0.75);
+      background: rgba(250, 204, 21, 0.85);
       border: 2px solid #ffffff;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       transform: translate(0px, 0px);
     }
     #action-btn {
       position: absolute;
-      right: 24px;
-      bottom: 32px;
-      width: 92px;
-      height: 92px;
+      right: 22px;
+      bottom: 36px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
-      background: rgba(250, 204, 21, 0.28);
+      background: rgba(250, 204, 21, 0.32);
       border: 3px solid #facc15;
       color: #facc15;
       font-weight: 800;
@@ -122,44 +122,44 @@
       justify-content: center;
       text-align: center;
       pointer-events: auto;
+      touch-action: none;
       box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-      transition: transform 0.08s, background 0.08s;
     }
     #action-btn:active, #action-btn.active {
       transform: scale(0.92);
-      background: rgba(250, 204, 21, 0.65);
+      background: rgba(250, 204, 21, 0.7);
       color: #0f172a;
     }
 
-    @media (hover: none) and (pointer: coarse), (max-width: 820px) {
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
       #controls-hint { display: none !important; }
     }
 
     #overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      z-index: 30;
       padding: 16px;
     }
     .card {
       background: #1e293b;
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 20px;
-      padding: 24px;
+      padding: 22px;
       max-width: 520px;
       width: 100%;
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
       text-align: center;
       box-shadow: 0 25px 50px rgba(0,0,0,0.5);
     }
     .card h1 { font-size: 24px; margin-bottom: 8px; color: #facc15; }
-    .card p { color: #94a3b8; font-size: 13px; margin-bottom: 18px; line-height: 1.45; }
+    .card p { color: #94a3b8; font-size: 13px; margin-bottom: 16px; line-height: 1.45; }
     .roles-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -173,18 +173,21 @@
       background: #0f172a;
       border: 2px solid #334155;
       color: #f8fafc;
-      padding: 13px 12px;
+      padding: 14px 12px;
       border-radius: 14px;
       cursor: pointer;
-      transition: all 0.2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.3);
+      transition: border-color 0.15s, background 0.15s;
       text-align: left;
+      width: 100%;
     }
     .role-btn:hover, .role-btn:active {
       border-color: #facc15;
       background: #172033;
     }
-    .role-btn strong { display: block; font-size: 15px; margin-bottom: 3px; color: #facc15; }
-    .role-btn span { font-size: 12px; color: #94a3b8; display: block; line-height: 1.3; }
+    .role-btn strong { display: block; font-size: 15px; margin-bottom: 3px; color: #facc15; pointer-events: none; }
+    .role-btn span { font-size: 12px; color: #94a3b8; display: block; line-height: 1.3; pointer-events: none; }
     #gameover-box { display: none; }
     #restart-btn {
       background: #facc15;
@@ -195,9 +198,10 @@
       font-weight: 700;
       border-radius: 999px;
       cursor: pointer;
+      touch-action: manipulation;
       margin-top: 12px;
     }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   </style>
 </head>
 <body>
@@ -208,7 +212,7 @@
     <span style="color:#64748b;">|</span>
     <span class="score team-blue" id="score-blue">0</span>
     <span class="team-blue">AZUL</span>
-    <button id="menu-btn">Posição</button>
+    <button id="menu-btn" type="button">Posição</button>
   </div>
 
   <div id="controls-hint" style="display:none;">
@@ -221,7 +225,7 @@
         <div id="joystick-knob"></div>
       </div>
     </div>
-    <button id="action-btn">AÇÃO</button>
+    <button id="action-btn" type="button">AÇÃO</button>
   </div>
 
   <div id="overlay">
@@ -229,19 +233,19 @@
       <h1>⚡ Quadribol 2D</h1>
       <p>Escolha sua posição no Time Vermelho. Gols valem <b>1 ponto</b> e capturar o Pomo de Ouro vale <b>3 pontos</b> e encerra a partida.</p>
       <div class="roles-grid">
-        <button class="role-btn" data-role="chaser">
+        <button class="role-btn" type="button" data-role="chaser">
           <strong>🔴 Artilheiro</strong>
           <span>Ataca com a Goles e usa AÇÃO / ESPAÇO para chutar nos aros.</span>
         </button>
-        <button class="role-btn" data-role="keeper">
+        <button class="role-btn" type="button" data-role="keeper">
           <strong>🧤 Goleiro</strong>
           <span>Defende os 3 aros e usa AÇÃO / ESPAÇO para rebater a Goles.</span>
         </button>
-        <button class="role-btn" data-role="beater">
+        <button class="role-btn" type="button" data-role="beater">
           <strong>🏏 Batedor</strong>
           <span>Aperta AÇÃO / ESPAÇO perto do Balaço (2s) para mirar e atordoar rivais.</span>
         </button>
-        <button class="role-btn" data-role="seeker">
+        <button class="role-btn" type="button" data-role="seeker">
           <strong>✨ Apanhador</strong>
           <span>Persegue o Pomo (que foge!) e aperta AÇÃO / ESPAÇO no contato.</span>
         </button>
@@ -251,7 +255,7 @@
     <div class="card" id="gameover-box">
       <h1 id="winner-title">Fim de Jogo!</h1>
       <p id="winner-desc">O Pomo de Ouro foi capturado!</p>
-      <button id="restart-btn">Voltar ao Menu</button>
+      <button id="restart-btn" type="button">Voltar ao Menu</button>
     </div>
   </div>
 
@@ -262,15 +266,17 @@
     const ctx = canvas.getContext('2d');
 
     let viewScale = 1;
-    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+    function isMobileScreen() {
+      return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+    }
 
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      // Zoom dinâmico: no celular (tela menor) afasta a câmera para mostrar o campo amplo
       const minDim = Math.min(canvas.width, canvas.height);
       if (minDim < 500) {
-        viewScale = 0.46;
+        viewScale = 0.44;
       } else if (minDim < 820) {
         viewScale = 0.65;
       } else {
@@ -305,7 +311,6 @@
       { x: PITCH.right - 110, y: PITCH.centerY + 220, team: 'blue' }
     ];
 
-    // Controles Teclado + Touch
     const keys = {};
     let spaceJustPressed = false;
     let joyVector = { x: 0, y: 0 };
@@ -321,7 +326,6 @@
       keys[e.code] = false;
     });
 
-    // Joystick Virtual
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
     const actionBtn = document.getElementById('action-btn');
@@ -483,6 +487,7 @@
     }
 
     function startGame(role) {
+      if (!role) return;
       userRole = role;
       score = { red: 0, blue: 0 };
       updateScoreHUD();
@@ -500,7 +505,7 @@ POMO'
 
       document.getElementById('overlay').style.display = 'none';
       document.getElementById('hud').style.display = 'flex';
-      if (isTouchDevice || window.innerWidth <= 820) {
+      if (isMobileScreen()) {
         document.getElementById('touch-controls').style.display = 'block';
         document.getElementById('controls-hint').style.display = 'none';
       } else {
@@ -540,10 +545,20 @@ POMO'
       document.getElementById('score-blue').textContent = score.blue;
     }
 
+    // Bind robusto para clique e toque no menu (funciona no iOS Safari)
     document.querySelectorAll('.role-btn').forEach(btn => {
-      btn.addEventListener('click', () => startGame(btn.dataset.role));
+      const role = btn.getAttribute('data-role');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        startGame(role);
+      });
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        startGame(role);
+      });
     });
-    document.getElementById('menu-btn').addEventListener('click', () => {
+
+    function openMenu() {
       gameRunning = false;
       resetJoystick();
       document.getElementById('hud').style.display = 'none';
@@ -552,10 +567,23 @@ POMO'
       document.getElementById('gameover-box').style.display = 'none';
       document.getElementById('menu-box').style.display = 'block';
       document.getElementById('overlay').style.display = 'flex';
+    }
+
+    document.getElementById('menu-btn').addEventListener('click', openMenu);
+    document.getElementById('menu-btn').addEventListener('touchend', (e) => {
+      e.preventDefault();
+      openMenu();
     });
-    document.getElementById('restart-btn').addEventListener('click', () => {
+
+    function backToMenuFromGameOver() {
       document.getElementById('gameover-box').style.display = 'none';
       document.getElementById('menu-box').style.display = 'block';
+    }
+
+    document.getElementById('restart-btn').addEventListener('click', backToMenuFromGameOver);
+    document.getElementById('restart-btn').addEventListener('touchend', (e) => {
+      e.preventDefault();
+      backToMenuFromGameOver();
     });
 
     function resolveCircleCollision(a, b, restitution = 0.85) {
