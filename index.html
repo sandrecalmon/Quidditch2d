@@ -1,1182 +1,1272 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Quadribol 2D - Estilo HaxBall</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>Quadribol 2D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    html, body {
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none
+    }
+
+    html,
+    body {
       width: 100%;
       height: 100%;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden
     }
-    #hud {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
+
+    #app {
       display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 0 30px rgba(15, 23, 42, .08)
+    }
+
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 14px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 8px 18px;
-      border-radius: 999px;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      font-weight: 700;
-      font-size: 15px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      white-space: nowrap;
-    }
-    .team-red { color: #ef4444; }
-    .team-blue { color: #3b82f6; }
-    .score { font-size: 22px; font-variant-numeric: tabular-nums; }
-    #menu-btn {
-      background: rgba(255,255,255,0.1);
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
+      padding: 8px 16px;
       font-size: 12px;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-    #menu-btn:hover { background: rgba(255,255,255,0.2); }
-
-    #controls-hint {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.75);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 10;
-      pointer-events: none;
+      font-weight: 500;
+      color: #475569;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0
     }
 
-    /* Controles Touch (Mobile) */
-    #touch-controls {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-      display: none;
-    }
-    #joystick-zone {
-      position: absolute;
-      left: 16px;
-      bottom: 24px;
-      width: 150px;
-      height: 150px;
-      pointer-events: auto;
-      touch-action: none;
-      display: flex;
+    .li {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px
     }
-    #joystick-base {
-      width: 118px;
-      height: 118px;
+
+    .dot {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: inline-block
+    }
+
+    #wrap {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      flex: 1;
+      min-height: 220px;
+      background: #07150d;
+      overflow: hidden
     }
-    #joystick-knob {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(250, 204, 21, 0.85);
-      border: 2px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      transform: translate(0px, 0px);
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none
     }
-    #action-btn {
+
+    #pause {
       position: absolute;
-      right: 22px;
-      bottom: 36px;
-      width: 90px;
-      height: 90px;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: rgba(250, 204, 21, 0.32);
-      border: 3px solid #facc15;
-      color: #facc15;
+      border: none;
+      background: rgba(255, 255, 255, .92);
+      color: #0f172a;
       font-weight: 800;
       font-size: 13px;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: auto;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .25)
+    }
+
+    #joy-z {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 120px;
+      height: 120px;
       touch-action: none;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-    }
-    #action-btn:active, #action-btn.active {
-      transform: scale(0.92);
-      background: rgba(250, 204, 21, 0.7);
-      color: #0f172a;
-    }
-
-    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
-      #controls-hint { display: none !important; }
-    }
-
-    #overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 30;
-      padding: 16px;
+      z-index: 10
     }
-    .card {
-      background: #1e293b;
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 20px;
-      padding: 22px;
-      max-width: 520px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
+
+    #joy-b {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .14);
+      border: 2px solid rgba(255, 255, 255, .35);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    #joy-k {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #fff;
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .35)
+    }
+
+    #act-btn {
+      position: absolute;
+      right: 16px;
+      bottom: 18px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, .85);
+      background: #1d4ed8;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+      z-index: 10
+    }
+
+    #act-btn:active,
+    #act-btn.on {
+      transform: scale(.93);
+      background: #1e40af
+    }
+
+    #act-m {
+      font-size: 11px;
+      font-weight: 800
+    }
+
+    #act-s {
+      font-size: 10px;
+      opacity: .9;
+      font-weight: 600
+    }
+
+    #sb {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
       text-align: center;
-      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      padding: 8px 12px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0
     }
-    .card h1 { font-size: 24px; margin-bottom: 8px; color: #facc15; }
-    .card p { color: #94a3b8; font-size: 13px; margin-bottom: 16px; line-height: 1.45; }
-    .roles-grid {
+
+    .sc {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .sl {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b
+    }
+
+    .sv {
+      font-size: 17px;
+      font-weight: 800
+    }
+
+    .ss {
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    #panel {
+      padding: 10px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0
+    }
+
+    .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 12px;
+      align-items: end
     }
-    @media (max-width: 480px) {
-      .roles-grid { grid-template-columns: 1fr; }
+
+    @media(max-width:680px) {
+      .row {
+        grid-template-columns: 1fr;
+        gap: 8px
+      }
+
+      #panel {
+        padding: 8px 12px 10px;
+        gap: 8px
+      }
     }
-    .role-btn {
-      background: #0f172a;
-      border: 2px solid #334155;
-      color: #f8fafc;
-      padding: 14px 12px;
-      border-radius: 14px;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.3);
-      transition: border-color 0.15s, background 0.15s;
-      text-align: left;
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .fl {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569
+    }
+
+    select {
       width: 100%;
-    }
-    .role-btn:hover, .role-btn:active {
-      border-color: #facc15;
-      background: #172033;
-    }
-    .role-btn strong { display: block; font-size: 15px; margin-bottom: 3px; color: #facc15; pointer-events: none; }
-    .role-btn span { font-size: 12px; color: #94a3b8; display: block; line-height: 1.3; pointer-events: none; }
-    #gameover-box { display: none; }
-    #restart-btn {
-      background: #facc15;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
       color: #0f172a;
-      border: none;
-      padding: 12px 28px;
-      font-size: 15px;
-      font-weight: 700;
-      border-radius: 999px;
-      cursor: pointer;
-      touch-action: manipulation;
-      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none
     }
-    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .dg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0
+    }
+
+    .db {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer
+    }
+
+    .db.on {
+      background: #1d4ed8;
+      color: #fff
+    }
+
+    .bb {
+      display: flex;
+      gap: 10px
+    }
+
+    #bar-act {
+      flex: 1;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #rst {
+      background: #fff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    #modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, .72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      padding: 16px
+    }
+
+    .mc {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .35)
+    }
+
+    .mc h2 {
+      font-size: 20px;
+      margin-bottom: 6px
+    }
+
+    .mc p {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 18px;
+      line-height: 1.45
+    }
+
+    .mb {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer
+    }
   </style>
 </head>
+
 <body>
-
-  <div id="hud" style="display:none;">
-    <span class="team-red">VERM</span>
-    <span class="score team-red" id="score-red">0</span>
-    <span style="color:#64748b;">|</span>
-    <span class="score team-blue" id="score-blue">0</span>
-    <span class="team-blue">AZUL</span>
-    <button id="menu-btn" type="button">Posição</button>
-  </div>
-
-  <div id="controls-hint" style="display:none;">
-    Mover: <b>WASD / Setas</b> &nbsp;•&nbsp; Ação da Posição: <b>ESPAÇO</b>
-  </div>
-
-  <div id="touch-controls">
-    <div id="joystick-zone">
-      <div id="joystick-base">
-        <div id="joystick-knob"></div>
+  <div id="app">
+    <div id="legend">
+      <span class="li"><span class="dot" style="background:#dc2626"></span>Grifinória (Você)</span>
+      <span class="li"><span class="dot" style="background:#2563eb"></span>Corvinal (Máquina)</span>
+      <span class="li"><span class="dot" style="background:#4a0416"></span>Goles</span>
+      <span class="li"><span class="dot" style="background:#09090b"></span>Balaço</span>
+      <span class="li"><span class="dot" style="background:#eab308"></span>Pomo de Ouro</span>
+    </div>
+    <div id="wrap">
+      <canvas id="game"></canvas>
+      <button id="pause" type="button">II</button>
+      <div id="joy-z">
+        <div id="joy-b">
+          <div id="joy-k">❖</div>
+        </div>
+      </div>
+      <button id="act-btn" type="button"><span id="act-m">LANÇAR</span><span id="act-s">Segure: Força</span></button>
+      <div id="modal">
+        <div class="mc">
+          <h2 id="m-t"></h2>
+          <p id="m-d"></p><button id="m-b" class="mb" type="button">Continuar</button>
+        </div>
       </div>
     </div>
-    <button id="action-btn" type="button">AÇÃO</button>
-  </div>
-
-  <div id="overlay">
-    <div class="card" id="menu-box">
-      <h1>⚡ Quadribol 2D</h1>
-      <p>Escolha sua posição no Time Vermelho. Gols valem <b>1 ponto</b> e capturar o Pomo de Ouro vale <b>3 pontos</b> e encerra a partida.</p>
-      <div class="roles-grid">
-        <button class="role-btn" type="button" data-role="chaser">
-          <strong>🔴 Artilheiro</strong>
-          <span>Ataca com a Goles e usa AÇÃO / ESPAÇO para chutar nos aros.</span>
-        </button>
-        <button class="role-btn" type="button" data-role="keeper">
-          <strong>🧤 Goleiro</strong>
-          <span>Defende os 3 aros e usa AÇÃO / ESPAÇO para rebater a Goles.</span>
-        </button>
-        <button class="role-btn" type="button" data-role="beater">
-          <strong>🏏 Batedor</strong>
-          <span>Aperta AÇÃO / ESPAÇO perto do Balaço (2s) para mirar e atordoar rivais.</span>
-        </button>
-        <button class="role-btn" type="button" data-role="seeker">
-          <strong>✨ Apanhador</strong>
-          <span>Persegue o Pomo (que foge!) e aperta AÇÃO / ESPAÇO no contato.</span>
-        </button>
+    <div id="sb">
+      <div class="sc"><span class="sl">Grifinória</span><span class="sv" id="sc-r">0</span></div>
+      <div class="sc"><span class="sl">Pomo de Ouro</span><span class="ss" id="sn-st">Em voo</span></div>
+      <div class="sc"><span class="sl">Corvinal</span><span class="sv" id="sc-b">0</span></div>
+    </div>
+    <div id="panel">
+      <div class="row">
+        <div class="fg"><label class="fl" for="role-sel">Sua Posição</label>
+          <select id="role-sel">
+            <option value="chaser" selected>Artilheiro</option>
+            <option value="keeper">Goleiro</option>
+            <option value="beater">Batedor</option>
+            <option value="seeker">Apanhador</option>
+          </select>
+        </div>
+        <div class="fg"><span class="fl">Dificuldade</span>
+          <div class="dg">
+            <button type="button" class="db" data-d="easy">Fácil</button>
+            <button type="button" class="db on" data-d="medium">Médio</button>
+            <button type="button" class="db" data-d="hard">Difícil</button>
+          </div>
+        </div>
+      </div>
+      <div class="bb">
+        <button type="button" id="bar-act">Segure p/ Força • Solte p/ Lançar (Espaço)</button>
+        <button type="button" id="rst">Reiniciar</button>
       </div>
     </div>
-
-    <div class="card" id="gameover-box">
-      <h1 id="winner-title">Fim de Jogo!</h1>
-      <p id="winner-desc">O Pomo de Ouro foi capturado!</p>
-      <button id="restart-btn" type="button">Voltar ao Menu</button>
-    </div>
   </div>
+  <script>const cv = document.getElementById('game'), cx = cv.getContext('2d'), wr = document.getElementById('wrap');
+    const W = 3950, H = 2550, P = { x: W / 2, y: H / 2, rx: 1460, ry: 920 }, KR = 510, HR = 44;
 
-  <canvas id="game"></canvas>
-
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-
-    let viewScale = 1;
-
-    function isMobileScreen() {
-      return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
-    }
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const minDim = Math.min(canvas.width, canvas.height);
-      if (minDim < 500) {
-        viewScale = 0.44;
-      } else if (minDim < 820) {
-        viewScale = 0.65;
-      } else {
-        viewScale = 1.0;
-      }
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const WORLD_W = 3400;
-    const WORLD_H = 2200;
-    const PITCH_MARGIN_X = 450;
-    const PITCH_MARGIN_Y = 350;
-    const PITCH = {
-      left: PITCH_MARGIN_X,
-      right: WORLD_W - PITCH_MARGIN_X,
-      top: PITCH_MARGIN_Y,
-      bottom: WORLD_H - PITCH_MARGIN_Y,
-      width: WORLD_W - PITCH_MARGIN_X * 2,
-      height: WORLD_H - PITCH_MARGIN_Y * 2,
-      centerX: WORLD_W / 2,
-      centerY: WORLD_H / 2
-    };
-
-    const HOOP_RADIUS = 38;
     const HOOPS = [
-      { x: PITCH.left + 110, y: PITCH.centerY - 220, team: 'red' },
-      { x: PITCH.left + 80,  y: PITCH.centerY,       team: 'red' },
-      { x: PITCH.left + 110, y: PITCH.centerY + 220, team: 'red' },
-      { x: PITCH.right - 110, y: PITCH.centerY - 220, team: 'blue' },
-      { x: PITCH.right - 80,  y: PITCH.centerY,       team: 'blue' },
-      { x: PITCH.right - 110, y: PITCH.centerY + 220, team: 'blue' }
+      { x: P.x - P.rx + 295, y: P.y - 205, t: 'red', h: 95 },
+      { x: P.x - P.rx + 215, y: P.y, t: 'red', h: 125 },
+      { x: P.x - P.rx + 295, y: P.y + 205, t: 'red', h: 80 },
+      { x: P.x + P.rx - 295, y: P.y - 205, t: 'blue', h: 95 },
+      { x: P.x + P.rx - 215, y: P.y, t: 'blue', h: 125 },
+      { x: P.x + P.rx - 295, y: P.y + 205, t: 'blue', h: 80 }
     ];
+    let sc = .72, role = 'chaser', diff = 'medium', paused = 0, over = 0, score = { red: 0, blue: 0 }, gcd = 0, ban = { t: '', c: '#facc15', tm: 0 };
+    let pls = [], qf = null, bls = [], sn = null, cam = { x: P.x, y: P.y }, keys = {}, sp = 0, spHeld = 0, spRel = 0, joy = { x: 0, y: 0 };
 
-    const keys = {};
-    let spaceJustPressed = false;
-    let joyVector = { x: 0, y: 0 };
-
-    window.addEventListener('keydown', (e) => {
+    function rsz() {
+      const r = wr.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
+      sc = Math.max(.36, Math.min(.88, Math.min(cv.width / 1650, cv.height / 980) * 1.15));
+    }
+    window.addEventListener('resize', rsz); rsz();
+    window.addEventListener('keydown', e => {
       if (e.code === 'Space') {
-        if (!keys['Space']) spaceJustPressed = true;
+        if (!keys.Space) { sp = 1; spHeld = 1; }
         e.preventDefault();
       }
-      keys[e.code] = true;
+      keys[e.code] = 1;
     });
-    window.addEventListener('keyup', (e) => {
-      keys[e.code] = false;
+    window.addEventListener('keyup', e => {
+      if (e.code === 'Space') { spHeld = 0; spRel = 1; }
+      keys[e.code] = 0;
     });
 
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
-    const actionBtn = document.getElementById('action-btn');
-    let joyTouchId = null;
-    const maxJoyDist = 42;
-
-    function updateJoystick(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      let dx = clientX - centerX;
-      let dy = clientY - centerY;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxJoyDist) {
-        dx = (dx / dist) * maxJoyDist;
-        dy = (dy / dist) * maxJoyDist;
-      }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVector.x = dx / maxJoyDist;
-      joyVector.y = dy / maxJoyDist;
+    const jz = document.getElementById('joy-z'), jk = document.getElementById('joy-k'); let jid = null;
+    function uJoy(x, y) {
+      const r = jz.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy), m = 36;
+      const nx = d > m ? dx / d * m : dx, ny = d > m ? dy / d * m : dy;
+      jk.style.transform = `translate(${nx}px,${ny}px)`; joy.x = nx / m; joy.y = ny / m;
     }
+    function rJoy() { jid = null; jk.style.transform = 'translate(0,0)'; joy.x = 0; joy.y = 0; }
+    jz.addEventListener('touchstart', e => { e.preventDefault(); if (jid === null && e.changedTouches.length) { jid = e.changedTouches[0].identifier; uJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } }, { passive: false });
+    jz.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === jid) uJoy(t.clientX, t.clientY); }, { passive: false });
+    jz.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === jid) rJoy(); });
+    jz.addEventListener('touchcancel', rJoy);
 
-    function resetJoystick() {
-      joyTouchId = null;
-      joyKnob.style.transform = `translate(0px, 0px)`;
-      joyVector.x = 0;
-      joyVector.y = 0;
+    const ab = document.getElementById('act-btn'), ba = document.getElementById('bar-act');
+    function actDown() { if (!paused && !over) { sp = 1; spHeld = 1; } }
+    function actUp() { if (spHeld) { spHeld = 0; spRel = 1; } }
+    ab.addEventListener('touchstart', e => { e.preventDefault(); actDown(); ab.classList.add('on'); }, { passive: false });
+    ab.addEventListener('touchend', e => { e.preventDefault(); actUp(); ab.classList.remove('on'); });
+    ab.addEventListener('touchcancel', () => { actUp(); ab.classList.remove('on'); });
+    ab.addEventListener('mousedown', e => { e.preventDefault(); actDown(); });
+    window.addEventListener('mouseup', () => { actUp(); ab.classList.remove('on'); });
+    ba.addEventListener('mousedown', e => { e.preventDefault(); actDown(); });
+    ba.addEventListener('touchstart', e => { e.preventDefault(); actDown(); }, { passive: false });
+    ba.addEventListener('touchend', e => { e.preventDefault(); actUp(); });
+
+    function uLabels() {
+      const m = {
+        chaser: ['LANÇAR', 'Segure: Força', 'Segure p/ Força • Solte p/ Lançar (Espaço)'],
+        keeper: ['LANÇAR', 'Segure: Força', 'Segure p/ Força • Solte p/ Lançar (Espaço)'],
+        beater: ['BATER', 'Mirar 2s', 'Travar / Rebater Balaço (Espaço)'],
+        seeker: ['PEGAR', 'Pomo +3', 'Capturar Pomo no Contato (Espaço)']
+      }[role];
+      document.getElementById('act-m').textContent = m[0]; document.getElementById('act-s').textContent = m[1]; ba.textContent = m[2];
     }
+    document.getElementById('role-sel').addEventListener('change', e => { role = e.target.value; uLabels(); init(0); });
+    document.querySelectorAll('.db').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.db').forEach(x => x.classList.remove('on')); b.classList.add('on'); diff = b.dataset.d; }));
 
-    joyZone.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      if (joyTouchId === null && e.changedTouches.length > 0) {
-        const t = e.changedTouches[0];
-        joyTouchId = t.identifier;
-        updateJoystick(t.clientX, t.clientY);
-      }
-    }, { passive: false });
-
-    joyZone.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const t = e.changedTouches[i];
-        if (t.identifier === joyTouchId) {
-          updateJoystick(t.clientX, t.clientY);
-          break;
-        }
-      }
-    }, { passive: false });
-
-    joyZone.addEventListener('touchend', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === joyTouchId) {
-          resetJoystick();
-          break;
-        }
-      }
+    const pb = document.getElementById('pause'), md = document.getElementById('modal'), mt = document.getElementById('m-t'), mde = document.getElementById('m-d'), mb = document.getElementById('m-b');
+    pb.addEventListener('click', () => {
+      if (over) return; paused = !paused; pb.textContent = paused ? '▶' : 'II';
+      if (paused) { mt.textContent = 'Partida Pausada'; mde.textContent = 'Com a Goles dominada, segure o botão de ação/Espaço para carregar a barra de força (passe curto ou lançamento longo) e solte para arremessar. Pomo vale +3 pts.'; mb.textContent = 'Continuar'; md.style.display = 'flex'; }
+      else md.style.display = 'none';
     });
-    joyZone.addEventListener('touchcancel', resetJoystick);
+    mb.addEventListener('click', () => { if (over) init(1); else { paused = 0; pb.textContent = 'II'; md.style.display = 'none'; } });
+    document.getElementById('rst').addEventListener('click', () => init(1));
 
-    actionBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      spaceJustPressed = true;
-      actionBtn.classList.add('active');
-    }, { passive: false });
-
-    actionBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      actionBtn.classList.remove('active');
-    });
-
-    actionBtn.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      spaceJustPressed = true;
-    });
-
-    let gameRunning = false;
-    let userRole = 'chaser';
-    let score = { red: 0, blue: 0 };
-    let goalCooldown = 0;
-    let flashMsg = { text: '', timer: 0, color: '#fff' };
-
-    let players = [];
-    let quaffle = null;
-    let bludgers = [];
-    let snitch = null;
-    let camera = { x: PITCH.centerX, y: PITCH.centerY };
-
-    function showFlash(text, color = '#facc15') {
-      flashMsg = { text, timer: 120, color };
-    }
-
-    function createEntities(selectedRole) {
-      players = [];
-      const roster = [
-        { team: 'red', role: 'keeper', x: PITCH.left + 130, y: PITCH.centerY },
-        { team: 'red', role: 'chaser', x: PITCH.centerX - 180, y: PITCH.centerY - 140 },
-        { team: 'red', role: 'chaser', x: PITCH.centerX - 180, y: PITCH.centerY + 140 },
-        { team: 'red', role: 'beater', x: PITCH.centerX - 320, y: PITCH.centerY },
-        { team: 'red', role: 'seeker', x: PITCH.centerX - 240, y: PITCH.centerY - 280 },
-
-        { team: 'blue', role: 'keeper', x: PITCH.right - 130, y: PITCH.centerY },
-        { team: 'blue', role: 'chaser', x: PITCH.centerX + 180, y: PITCH.centerY - 140 },
-        { team: 'blue', role: 'chaser', x: PITCH.centerX + 180, y: PITCH.centerY + 140 },
-        { team: 'blue', role: 'beater', x: PITCH.centerX + 320, y: PITCH.centerY },
-        { team: 'blue', role: 'seeker', x: PITCH.centerX + 240, y: PITCH.centerY + 280 }
+    function init(rst) {
+      if (rst) { score = { red: 0, blue: 0 }; uHud(); }
+      paused = 0; over = 0; pb.textContent = 'II'; md.style.display = 'none'; document.getElementById('sn-st').textContent = 'Em voo';
+      const r = [
+        { t: 'red', r: 'keeper', l: 'G', x: P.x - 960, y: P.y, o: 0 }, { t: 'red', r: 'chaser', l: 'A', x: P.x - 170, y: P.y, o: 0 },
+        { t: 'red', r: 'chaser', l: 'A', x: P.x - 250, y: P.y - 240, o: -230 }, { t: 'red', r: 'chaser', l: 'A', x: P.x - 250, y: P.y + 240, o: 230 },
+        { t: 'red', r: 'beater', l: 'B', x: P.x - 390, y: P.y - 160, o: -180 }, { t: 'red', r: 'beater', l: 'B', x: P.x - 390, y: P.y + 160, o: 180 },
+        { t: 'red', r: 'seeker', l: 'P', x: P.x - 290, y: P.y - 360, o: 0 },
+        { t: 'blue', r: 'keeper', l: 'G', x: P.x + 960, y: P.y, o: 0 }, { t: 'blue', r: 'chaser', l: 'A', x: P.x + 170, y: P.y, o: 0 },
+        { t: 'blue', r: 'chaser', l: 'A', x: P.x + 250, y: P.y - 240, o: -230 }, { t: 'blue', r: 'chaser', l: 'A', x: P.x + 250, y: P.y + 240, o: 230 },
+        { t: 'blue', r: 'beater', l: 'B', x: P.x + 390, y: P.y - 160, o: -180 }, { t: 'blue', r: 'beater', l: 'B', x: P.x + 390, y: P.y + 160, o: 180 },
+        { t: 'blue', r: 'seeker', l: 'P', x: P.x + 290, y: P.y + 360, o: 0 }
       ];
-
-      let assignedUser = false;
-      roster.forEach((p, idx) => {
-        let isUser = false;
-        if (!assignedUser && p.team === 'red' && p.role === selectedRole) {
-          isUser = true;
-          assignedUser = true;
-        }
-        players.push({
-          id: idx,
-          team: p.team,
-          role: p.role,
-          isUser,
-          x: p.x,
-          y: p.y,
-          vx: 0,
-          vy: 0,
-          radius: 22,
-          stunTimer: 0,
-          aimingBludger: null,
-          aimTimer: 0,
-          aimAngle: p.team === 'red' ? 0 : Math.PI,
-          aiCooldown: 0
+      pls = []; let ua = 0;
+      r.forEach((p, i) => {
+        let u = !ua && p.t === 'red' && p.r === role; if (u) ua = 1;
+        pls.push({
+          id: i, t: p.t, r: p.r, l: u ? 'V' : p.l, u, x: p.x, y: p.y, o: p.o, vx: 0, vy: 0, rad: 21,
+          stun: 0, ab: null, at: 0, aa: p.t === 'red' ? 0 : Math.PI, cd: 0, fa: p.t === 'red' ? 0 : Math.PI,
+          holdT: 0, charging: 0, charge: 0, targetCharge: 0, throwAng: 0, actPulse: 0
         });
       });
-
-      resetQuaffle();
-
-      bludgers = [
-        { x: PITCH.centerX, y: PITCH.centerY - 260, vx: 3.5, vy: 2.5, radius: 16, lockedBy: null, powerTimer: 0, lastTeam: null },
-        { x: PITCH.centerX, y: PITCH.centerY + 260, vx: -3.5, vy: -2.5, radius: 16, lockedBy: null, powerTimer: 0, lastTeam: null }
+      rstQf();
+      bls = [
+        { x: P.x, y: P.y - 260, vx: 3.4, vy: 2.4, rad: 15, lk: null, pt: 0, lt: null },
+        { x: P.x, y: P.y + 260, vx: -3.4, vy: -2.4, rad: 15, lk: null, pt: 0, lt: null }
       ];
+      sn = { x: P.x + 120, y: P.y - P.ry - 90, vx: 4.2, vy: 2.1, rad: 5, wa: Math.random() * 6.28, tr: [] };
+      const me = pls.find(p => p.u) || pls[0]; cam.x = me.x; cam.y = me.y;
 
-      snitch = {
-        x: PITCH.centerX,
-        y: PITCH.top - 120,
-        vx: 4,
-        vy: 2,
-        radius: 5.5,
-        wanderAngle: Math.random() * Math.PI * 2,
-        trail: []
-      };
+      //MODO TESTE
+      //pls = pls.filter(p => p.r !== 'chaser' || p.u);
     }
-
-    function resetQuaffle() {
-      quaffle = {
-        x: PITCH.centerX,
-        y: PITCH.centerY,
-        vx: 0,
-        vy: 0,
-        radius: 15
-      };
+    function rstQf() { qf = { x: P.x, y: P.y, px: P.x, py: P.y, vx: 0, vy: 0, rad: 19, ang: 0, kcd: 0, own: null, relAng: 0, passTo: null, passT: 0 }; }
+    function uHud() { document.getElementById('sc-r').textContent = score.red; document.getElementById('sc-b').textContent = score.blue; }
+    function end(msg) {
+      over = 1; document.getElementById('sn-st').textContent = 'Capturado!';
+      mt.textContent = score.red > score.blue ? '🏆 Grifinória Venceu!' : score.blue > score.red ? '🏆 Corvinal Venceu!' : 'Empate!';
+      mde.textContent = `${msg} Placar: Grifinória ${score.red} x ${score.blue} Corvinal.`; mb.textContent = 'Jogar Novamente'; md.style.display = 'flex';
     }
-
-    function startGame(role) {
-      if (!role) return;
-      userRole = role;
-      score = { red: 0, blue: 0 };
-      updateScoreHUD();
-      createEntities(role);
-
-      const actionLabels = {
-        chaser: 'CHUTAR',
-        keeper: 'REBATER',
-        beater: 'MIRAR /
-BATER',
-        seeker: 'PEGAR
-POMO'
-      };
-      actionBtn.innerText = actionLabels[role] || 'AÇÃO';
-
-      document.getElementById('overlay').style.display = 'none';
-      document.getElementById('hud').style.display = 'flex';
-      if (isMobileScreen()) {
-        document.getElementById('touch-controls').style.display = 'block';
-        document.getElementById('controls-hint').style.display = 'none';
-      } else {
-        document.getElementById('touch-controls').style.display = 'none';
-        document.getElementById('controls-hint').style.display = 'block';
+    function oval(o, rx, ry, b = .8) {
+      const dx = o.x - P.x, dy = o.y - P.y, n = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+      if (n > 1) {
+        const a = Math.atan2(dy / ry, dx / rx); o.x = P.x + Math.cos(a) * rx; o.y = P.y + Math.sin(a) * ry;
+        let nx = Math.cos(a) / rx, ny = Math.sin(a) / ry, l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+        const d = o.vx * nx + o.vy * ny; if (d > 0) { o.vx = (o.vx - 2 * d * nx) * b; o.vy = (o.vy - 2 * d * ny) * b; }
       }
-      gameRunning = true;
     }
-
-    function endGame(winnerTeam, reason) {
-      gameRunning = false;
-      resetJoystick();
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('controls-hint').style.display = 'none';
-      document.getElementById('touch-controls').style.display = 'none';
-      document.getElementById('menu-box').style.display = 'none';
-      document.getElementById('gameover-box').style.display = 'block';
-      document.getElementById('overlay').style.display = 'flex';
-
-      const title = document.getElementById('winner-title');
-      if (score.red > score.blue) {
-        title.textContent = '🏆 Vitória do Time Vermelho!';
-        title.style.color = '#ef4444';
-      } else if (score.blue > score.red) {
-        title.textContent = '🏆 Vitória do Time Azul!';
-        title.style.color = '#3b82f6';
-      } else {
-        title.textContent = '🤝 Empate Épico!';
-        title.style.color = '#facc15';
+    function keepBox(p) {
+      const gx = p.t === 'red' ? P.x - P.rx : P.x + P.rx;
+      const dx = p.x - gx, dy = p.y - P.y, d = Math.hypot(dx, dy);
+      // Faixa interna: o Artilheiro para em KR, e o Goleiro avança no máximo até KR - 72
+      const keeperMaxR = KR - 82 - p.rad;
+      if (d > keeperMaxR && d > 0) {
+        const a = Math.atan2(dy, dx);
+        p.x = gx + Math.cos(a) * keeperMaxR;
+        p.y = P.y + Math.sin(a) * keeperMaxR;
+        p.vx *= .4;
+        p.vy *= .4;
       }
-      document.getElementById('winner-desc').textContent =
-        `${reason} Placar Final: Vermelho ${score.red} x ${score.blue} Azul.`;
+      oval(p, P.rx - p.rad, P.ry - p.rad, .5);
     }
-
-    function updateScoreHUD() {
-      document.getElementById('score-red').textContent = score.red;
-      document.getElementById('score-blue').textContent = score.blue;
-    }
-
-    // Bind robusto para clique e toque no menu (funciona no iOS Safari)
-    document.querySelectorAll('.role-btn').forEach(btn => {
-      const role = btn.getAttribute('data-role');
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        startGame(role);
-      });
-      btn.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        startGame(role);
-      });
-    });
-
-    function openMenu() {
-      gameRunning = false;
-      resetJoystick();
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('controls-hint').style.display = 'none';
-      document.getElementById('touch-controls').style.display = 'none';
-      document.getElementById('gameover-box').style.display = 'none';
-      document.getElementById('menu-box').style.display = 'block';
-      document.getElementById('overlay').style.display = 'flex';
-    }
-
-    document.getElementById('menu-btn').addEventListener('click', openMenu);
-    document.getElementById('menu-btn').addEventListener('touchend', (e) => {
-      e.preventDefault();
-      openMenu();
-    });
-
-    function backToMenuFromGameOver() {
-      document.getElementById('gameover-box').style.display = 'none';
-      document.getElementById('menu-box').style.display = 'block';
-    }
-
-    document.getElementById('restart-btn').addEventListener('click', backToMenuFromGameOver);
-    document.getElementById('restart-btn').addEventListener('touchend', (e) => {
-      e.preventDefault();
-      backToMenuFromGameOver();
-    });
-
-    function resolveCircleCollision(a, b, restitution = 0.85) {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy);
-      const minDist = a.radius + b.radius;
-      if (dist > 0 && dist < minDist) {
-        const nx = dx / dist;
-        const ny = dy / dist;
-        const overlap = minDist - dist;
-        a.x -= nx * overlap * 0.5;
-        a.y -= ny * overlap * 0.5;
-        b.x += nx * overlap * 0.5;
-        b.y += ny * overlap * 0.5;
-
-        const rvx = b.vx - a.vx;
-        const rvy = b.vy - a.vy;
-        const velAlongNormal = rvx * nx + rvy * ny;
-        if (velAlongNormal < 0) {
-          const j = -(1 + restitution) * velAlongNormal * 0.5;
-          a.vx -= j * nx;
-          a.vy -= j * ny;
-          b.vx += j * nx;
-          b.vy += j * ny;
+    function blockChaserBox(p) {
+      [P.x - P.rx, P.x + P.rx].forEach(gx => {
+        const dx = p.x - gx, dy = p.y - P.y, d = Math.hypot(dx, dy);
+        if (d < KR + p.rad && d > 0) {
+          const a = Math.atan2(dy, dx);
+          p.x = gx + Math.cos(a) * (KR + p.rad);
+          p.y = P.y + Math.sin(a) * (KR + p.rad);
+          p.vx *= .4;
+          p.vy *= .4;
         }
-        return true;
-      }
-      return false;
+      });
     }
-
-    function getUserInputVector() {
-      let x = joyVector.x;
-      let y = joyVector.y;
-      if (keys['ArrowUp'] || keys['KeyW']) y -= 1;
-      if (keys['ArrowDown'] || keys['KeyS']) y += 1;
-      if (keys['ArrowLeft'] || keys['KeyA']) x -= 1;
-      if (keys['ArrowRight'] || keys['KeyD']) x += 1;
+    function col(a, b, r = .85) {
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.rad + b.rad;
+      if (d > 0 && d < m) {
+        const nx = dx / d, ny = dy / d, ov = m - d; a.x -= nx * ov * .5; a.y -= ny * ov * .5; b.x += nx * ov * .5; b.y += ny * ov * .5;
+        const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (v < 0) { const j = -(1 + r) * v * .5; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; }
+      }
+    }
+    function uIn() {
+      let x = joy.x, y = joy.y;
+      if (keys.ArrowUp || keys.KeyW) y -= 1; if (keys.ArrowDown || keys.KeyS) y += 1;
+      if (keys.ArrowLeft || keys.KeyA) x -= 1; if (keys.ArrowRight || keys.KeyD) x += 1;
       return { x, y };
+    }
+    function chargeToPower(ch) {
+      return 10.5 + Math.min(1, Math.max(0, ch)) * 15;
+    }
+    function releaseThrow(p, ang, ch) {
+      if (qf.own !== p) return;
+      const pw = chargeToPower(ch);
+      qf.own = null;
+      qf.kcd = 16;
+      qf.vx = Math.cos(ang) * pw + p.vx * .15;
+      qf.vy = Math.sin(ang) * pw + p.vy * .15;
+      p.charging = 0; p.charge = 0;
+      p.actPulse = 1;
     }
 
     function update() {
-      if (!gameRunning) return;
-      if (goalCooldown > 0) goalCooldown--;
-      if (flashMsg.timer > 0) flashMsg.timer--;
+      if (paused || over) return;
+      if (gcd > 0) gcd--; if (ban.tm > 0) ban.tm--; if (qf.kcd > 0) qf.kcd--;
+      if (qf.passT > 0) { qf.passT--; if (qf.passT === 0) qf.passTo = null; }
+      const dm = diff === 'easy' ? .8 : diff === 'hard' ? 1.14 : .98;
 
-      players.forEach(p => {
-        if (p.stunTimer > 0) {
-          p.stunTimer--;
-          p.vx *= 0.92;
-          p.vy *= 0.92;
-          p.x += p.vx;
-          p.y += p.vy;
+      pls.forEach(p => {
+        if (p.actPulse > 0) p.actPulse = Math.max(0, p.actPulse - .065);
+        if (qf.own === p) p.holdT++;
+        else { p.holdT = 0; p.charging = 0; p.charge = 0; }
+
+        if (p.stun > 0) {
+          p.stun--; p.vx *= .92; p.vy *= .92; p.x += p.vx; p.y += p.vy;
+          if (p.r === 'keeper') keepBox(p); else oval(p, P.rx + 260, P.ry + 220, .5); return;
+        }
+        if (p.ab) {
+          p.at--; p.vx *= .72; p.vy *= .72;
+          if (p.u) {
+            const i = uIn(); if (Math.hypot(i.x, i.y) > .15) p.aa = Math.atan2(i.y, i.x);
+            if (sp || p.at <= 0) fireB(p);
+          } else {
+            const es = pls.filter(e => e.t !== p.t && e.stun === 0);
+            if (es.length) { es.sort((a, b) => Math.hypot(a.x - qf.x, a.y - qf.y) - Math.hypot(b.x - qf.x, b.y - qf.y)); p.aa = Math.atan2(es[0].y - p.ab.y, es[0].x - p.ab.x); }
+            if (p.at <= 25) fireB(p);
+          }
           return;
         }
 
-        if (p.aimingBludger) {
-          p.aimTimer--;
-          p.vx *= 0.7;
-          p.vy *= 0.7;
-
-          if (p.isUser) {
-            const inp = getUserInputVector();
-            if (Math.hypot(inp.x, inp.y) > 0.15) {
-              p.aimAngle = Math.atan2(inp.y, inp.x);
+        let mx = 0, my = 0, ac = 0;
+        if (p.u) {
+          const i = uIn(); mx = i.x; my = i.y;
+          if (sp || spRel) p.actPulse = 1;
+          if (qf.own === p && (p.r === 'chaser' || p.r === 'keeper')) {
+            if (sp || spHeld) {
+              p.charging = 1;
+              p.charge = Math.min(1, p.charge + .024);
             }
-            if (spaceJustPressed || p.aimTimer <= 0) {
-              fireBludger(p);
+            if (p.charging && spRel) {
+              releaseThrow(p, qf.relAng, p.charge);
             }
           } else {
-            const enemies = players.filter(e => e.team !== p.team && e.stunTimer === 0);
-            if (enemies.length > 0) {
-              enemies.sort((a, b) => Math.hypot(a.x - quaffle.x, a.y - quaffle.y) - Math.hypot(b.x - quaffle.x, b.y - quaffle.y));
-              const target = enemies[0];
-              p.aimAngle = Math.atan2(target.y - p.aimingBludger.y, target.x - p.aimingBludger.x);
-            }
-            if (p.aimTimer <= 75) {
-              fireBludger(p);
-            }
+            p.charging = 0; p.charge = 0;
+            if (sp) ac = 1;
           }
-          return;
-        }
-
-        let moveX = 0, moveY = 0;
-        let triggerAction = false;
-
-        if (p.isUser) {
-          const inp = getUserInputVector();
-          moveX = inp.x;
-          moveY = inp.y;
-          if (spaceJustPressed) triggerAction = true;
         } else {
-          const ai = computeBotAI(p);
-          moveX = ai.mx;
-          moveY = ai.my;
-          triggerAction = ai.action;
+          const ai = botAI(p); mx = ai.mx * dm; my = ai.my * dm; ac = ai.ac;
         }
 
-        const len = Math.hypot(moveX, moveY);
-        if (len > 1) {
-          moveX /= len;
-          moveY /= len;
+        const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+        if (l > .08) p.fa = Math.atan2(my, mx);
+        const acc = p.r === 'seeker' ? .62 : .54, ms = (p.r === 'seeker' ? 7.8 : 6.9) * (p.u ? 1 : dm);
+        p.vx = (p.vx + mx * acc) * .92; p.vy = (p.vy + my * acc) * .92;
+        const s = Math.hypot(p.vx, p.vy); if (s > ms) { p.vx = p.vx / s * ms; p.vy = p.vy / s * ms; }
+        p.x += p.vx; p.y += p.vy;
+
+        if (p.r === 'keeper') keepBox(p);
+        else {
+          oval(p, P.rx + (p.r === 'seeker' ? 300 : 20), P.ry + (p.r === 'seeker' ? 240 : 20), .5);
+          if (p.r === 'chaser') blockChaserBox(p);
         }
-
-        const accel = p.role === 'seeker' ? 0.62 : 0.54;
-        const maxSpeed = p.role === 'seeker' ? 7.8 : 6.8;
-
-        p.vx = (p.vx + moveX * accel) * 0.92;
-        p.vy = (p.vy + moveY * accel) * 0.92;
-        const spd = Math.hypot(p.vx, p.vy);
-        if (spd > maxSpeed) {
-          p.vx = (p.vx / spd) * maxSpeed;
-          p.vy = (p.vy / spd) * maxSpeed;
-        }
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        const pad = p.role === 'seeker' ? 280 : 40;
-        p.x = Math.max(PITCH.left - pad, Math.min(PITCH.right + pad, p.x));
-        p.y = Math.max(PITCH.top - pad, Math.min(PITCH.bottom + pad, p.y));
-
-        if (triggerAction) {
-          handleRoleAction(p);
-        }
+        if (ac) doAct(p);
       });
 
-      for (let i = 0; i < players.length; i++) {
-        for (let j = i + 1; j < players.length; j++) {
-          resolveCircleCollision(players[i], players[j], 0.8);
-        }
-      }
+      for (let i = 0; i < pls.length; i++) {
+        for (let j = i + 1; j < pls.length; j++) {
+          if (pls[i].r !== pls[j].r) continue;
+          const a = pls[i], b = pls[j];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.rad + b.rad;
+          if (d > 0 && d < m) {
+            const nx = dx / d, ny = dy / d, ov = m - d;
+            const aOwn = qf.own === a, bOwn = qf.own === b;
+            a.x -= nx * ov * (aOwn ? 0.35 : 0.5);
+            a.y -= ny * ov * (aOwn ? 0.35 : 0.5);
+            b.x += nx * ov * (bOwn ? 0.35 : 0.5);
+            b.y += ny * ov * (bOwn ? 0.35 : 0.5);
 
-      quaffle.vx *= 0.985;
-      quaffle.vy *= 0.985;
-      quaffle.x += quaffle.vx;
-      quaffle.y += quaffle.vy;
-
-      if (quaffle.x - quaffle.radius < PITCH.left) {
-        quaffle.x = PITCH.left + quaffle.radius;
-        quaffle.vx = Math.abs(quaffle.vx) * 0.8;
-      }
-      if (quaffle.x + quaffle.radius > PITCH.right) {
-        quaffle.x = PITCH.right - quaffle.radius;
-        quaffle.vx = -Math.abs(quaffle.vx) * 0.8;
-      }
-      if (quaffle.y - quaffle.radius < PITCH.top) {
-        quaffle.y = PITCH.top + quaffle.radius;
-        quaffle.vy = Math.abs(quaffle.vy) * 0.8;
-      }
-      if (quaffle.y + quaffle.radius > PITCH.bottom) {
-        quaffle.y = PITCH.bottom - quaffle.radius;
-        quaffle.vy = -Math.abs(quaffle.vy) * 0.8;
-      }
-
-      players.forEach(p => {
-        if (p.stunTimer > 0) return;
-        resolveCircleCollision(p, quaffle, 0.95);
-      });
-
-      if (goalCooldown === 0) {
-        for (const h of HOOPS) {
-          const dist = Math.hypot(quaffle.x - h.x, quaffle.y - h.y);
-          if (dist < HOOP_RADIUS - 6) {
-            if (h.team === 'blue') {
-              score.red += 1;
-              showFlash('GOL DO TIME VERMELHO! (+1)', '#ef4444');
-            } else {
-              score.blue += 1;
-              showFlash('GOL DO TIME AZUL! (+1)', '#3b82f6');
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const imp = -1.75 * vn * 0.5;
+              a.vx -= imp * nx; a.vy -= imp * ny;
+              b.vx += imp * nx; b.vy += imp * ny;
             }
-            updateScoreHUD();
-            goalCooldown = 90;
-            resetQuaffle();
-            break;
           }
         }
       }
 
-      bludgers.forEach(b => {
-        if (b.lockedBy) {
-          b.x = b.lockedBy.x + Math.cos(b.lockedBy.aimAngle) * 38;
-          b.y = b.lockedBy.y + Math.sin(b.lockedBy.aimAngle) * 38;
-          b.vx = 0;
-          b.vy = 0;
-          return;
+      qf.px = qf.x; qf.py = qf.y;
+
+      if (qf.own) {
+        const o = qf.own;
+        const dist = o.rad + qf.rad - 2;
+
+        // Cima (vIn = -1) -> anti-horário contínuo | Baixo (vIn = +1) -> horário contínuo
+        // Esquerda/Direita ou parado -> ângulo 100% travado
+        let vIn = 0;
+        if (o.u) {
+          const k = typeof keys !== 'undefined' ? keys : (typeof K !== 'undefined' ? K : {});
+          const up = k['ArrowUp'] || k['KeyW'] || k['w'] || k['W'];
+          const dn = k['ArrowDown'] || k['KeyS'] || k['s'] || k['S'];
+          const jy = (typeof joy !== 'undefined' && joy.y) ? joy.y : ((typeof jv !== 'undefined' && jv.y) ? jv.y : 0);
+          if (up || jy < -0.25) vIn -= 1;
+          if (dn || jy > 0.25) vIn += 1;
+        } else if (Math.abs(o.vy) > 1.2) {
+          vIn = Math.sign(o.vy);
         }
 
-        if (b.powerTimer > 0) {
-          b.powerTimer--;
-          b.vx *= 0.992;
-          b.vy *= 0.992;
-        } else {
-          b.vx += (Math.random() - 0.5) * 0.4;
-          b.vy += (Math.random() - 0.5) * 0.4;
-          const spd = Math.hypot(b.vx, b.vy);
-          if (spd > 5.5) {
-            b.vx = (b.vx / spd) * 5.5;
-            b.vy = (b.vy / spd) * 5.5;
-          } else if (spd < 2.5) {
-            b.vx *= 1.1;
-            b.vy *= 1.1;
-          }
+        if (vIn !== 0) {
+          qf.ang += vIn * 0.048;
         }
 
-        b.x += b.vx;
-        b.y += b.vy;
+        qf.relAng = qf.ang;
+        qf.x = o.x + Math.cos(qf.ang) * dist;
+        qf.y = o.y + Math.sin(qf.ang) * dist;
+        qf.vx = o.vx;
+        qf.vy = o.vy;
 
-        if (b.x - b.radius < PITCH.left) { b.x = PITCH.left + b.radius; b.vx = Math.abs(b.vx); }
-        if (b.x + b.radius > PITCH.right) { b.x = PITCH.right - b.radius; b.vx = -Math.abs(b.vx); }
-        if (b.y - b.radius < PITCH.top) { b.y = PITCH.top + b.radius; b.vy = Math.abs(b.vy); }
-        if (b.y + b.radius > PITCH.bottom) { b.y = PITCH.bottom - b.radius; b.vy = -Math.abs(b.vy); }
-
-        players.forEach(p => {
-          if (b.powerTimer > 0 && p.team === b.lastTeam) return;
-          const dx = p.x - b.x;
-          const dy = p.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < p.radius + b.radius) {
-            const nx = dx / (dist || 1);
-            const ny = dy / (dist || 1);
-            if (b.powerTimer > 0) {
-              p.vx = nx * 24;
-              p.vy = ny * 24;
-              p.stunTimer = 65;
-              b.vx = -nx * 5;
-              b.vy = -ny * 5;
-              b.powerTimer = 0;
-              if (p.aimingBludger) {
-                p.aimingBludger.lockedBy = null;
-                p.aimingBludger = null;
+        if (qf.kcd === 0) {
+          for (const p of pls) {
+            if (p !== o && p.t !== o.t && p.stun === 0 && (p.r === 'chaser' || p.r === 'keeper')) {
+              const distBall = Math.hypot(qf.x - p.x, qf.y - p.y);
+              const distOwner = Math.hypot(o.x - p.x, o.y - p.y);
+              if (distBall <= p.rad + qf.rad + 2 && distBall < distOwner - 2) {
+                qf.own = p;
+                qf.ang = Math.atan2(qf.y - p.y, qf.x - p.x);
+                qf.relAng = qf.ang;
+                qf.kcd = 18;
+                qf.passTo = null;
+                qf.passT = 0;
+                break;
               }
-            } else {
-              p.vx += nx * 7;
-              p.vy += ny * 7;
-              b.vx = -nx * 5;
-              b.vy = -ny * 5;
             }
           }
+        }
+      }
+
+
+      else {
+        qf.vx *= .971; qf.vy *= .971;
+        qf.x += qf.vx; qf.y += qf.vy;
+        qf.ang += Math.hypot(qf.vx, qf.vy) * .035;
+        oval(qf, P.rx - qf.rad, P.ry - qf.rad, .78);
+
+        if (qf.kcd === 0) {
+          for (const p of pls) {
+            if (p.stun === 0 && (p.r === 'chaser' || p.r === 'keeper')) {
+              const dx = qf.x - p.x, dy = qf.y - p.y, d = Math.hypot(dx, dy);
+              if (d <= p.rad + qf.rad + 4) {
+                qf.own = p;
+                qf.ang = Math.atan2(dy, dx);
+                qf.relAng = qf.ang;
+                qf.entryMoveAng = Math.atan2(p.vy, p.vx);
+                qf.passTo = null; qf.passT = 0;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+
+
+      if (gcd === 0) {
+        for (const h of HOOPS) {
+          // 1. Impede gol contra se o Goleiro estiver segurando/conduzindo a bola no próprio aro
+          // (se a bola apenas resvalar/desviar no goleiro sem posse, o gol continua valendo!)
+          if (qf.own && qf.own.r === 'keeper' && qf.own.t === h.t) continue;
+
+          // 2. Garante que a Goles entrou PELA FRENTE do aro (indo em direção ao fundo do campo)
+          const fromFront = (h.t === 'red' && qf.vx < -0.4 && qf.px >= h.x) ||
+            (h.t === 'blue' && qf.vx > 0.4 && qf.px <= h.x);
+          if (!fromFront) continue;
+
+          const cyHoop = h.y - h.h * .35;
+          const passedPlane = (qf.px - h.x) * (qf.x - h.x) <= 0;
+          const insideVerticalOpening = Math.abs(qf.y - cyHoop) < HR * .92;
+          const directCenter = Math.hypot(qf.x - h.x, qf.y - cyHoop) < HR * .68;
+
+          if ((passedPlane && insideVerticalOpening) || directCenter) {
+            if (h.t === 'blue') { score.red++; ban = { t: 'GOL DA GRIFINÓRIA! (+1)', c: '#ef4444', tm: 110 }; }
+            else { score.blue++; ban = { t: 'GOL DA CORVINAL! (+1)', c: '#3b82f6', tm: 110 }; }
+            uHud(); gcd = 90; rstQf(); break;
+          }
+        }
+      }
+
+      bls.forEach(b => {
+        if (b.lk) { b.x = b.lk.x + Math.cos(b.lk.aa) * 38; b.y = b.lk.y + Math.sin(b.lk.aa) * 38; b.vx = 0; b.vy = 0; return; }
+        if (b.pt > 0) { b.pt--; b.vx *= .992; b.vy *= .992; }
+        else {
+          b.vx += (Math.random() - .5) * .4; b.vy += (Math.random() - .5) * .4;
+          const s = Math.hypot(b.vx, b.vy); if (s > 5.4) { b.vx = b.vx / s * 5.4; b.vy = b.vy / s * 5.4; } else if (s < 2.5) { b.vx *= 1.1; b.vy *= 1.1; }
+        }
+        b.x += b.vx; b.y += b.vy; oval(b, P.rx + 420 - b.rad, P.ry + 320 - b.rad, .9);
+        pls.forEach(p => {
+          if (b.pt > 0 && p.t === b.lt) return;
+          const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
+          if (d < p.rad + b.rad) {
+            const nx = dx / (d || 1), ny = dy / (d || 1);
+            if (qf.own === p) qf.own = null;
+            if (b.pt > 0) {
+              p.vx = nx * 24; p.vy = ny * 24; p.stun = 65; b.vx = -nx * 5; b.vy = -ny * 5; b.pt = 0;
+              if (p.ab) { p.ab.lk = null; p.ab = null; }
+            } else { p.vx += nx * 7; p.vy += ny * 7; b.vx = -nx * 5; b.vy = -ny * 5; }
+          }
         });
       });
 
-      updateSnitch();
+      // Movimento imprevisível e evasivo do Pomo de Ouro
+      sn.tr.push({ x: sn.x, y: sn.y }); if (sn.tr.length > 14) sn.tr.shift();
+      sn.errT = (sn.errT || 0) - 1;
+      if (sn.errT <= 0) {
+        sn.errT = 14 + Math.floor(Math.random() * 26); // guinada brusca a cada ~0.25s a 0.65s
+        const jukeAng = Math.random() * Math.PI * 2;
+        const jukeForce = 3.2 + Math.random() * 3.8;
+        sn.vx += Math.cos(jukeAng) * jukeForce;
+        sn.vy += Math.sin(jukeAng) * jukeForce;
+      }
+      sn.vx += (Math.random() - .5) * 1.35;
+      sn.vy += (Math.random() - .5) * 1.35;
 
-      const user = players.find(p => p.isUser) || players[0];
-      camera.x += (user.x - camera.x) * 0.12;
-      camera.y += (user.y - camera.y) * 0.12;
+      let fl = 0;
+      pls.forEach(p => {
+        if (p.r === 'seeker' && p.stun === 0) {
+          const dx = sn.x - p.x, dy = sn.y - p.y, d = Math.hypot(dx, dy);
+          if (d < 460 && d > 0) {
+            fl = 1;
+            const awayAng = Math.atan2(dy, dx);
+            const side = Math.sin((sn.x + sn.y) * 0.02) >= 0 ? 1 : -1;
+            const evadeAng = awayAng + side * (0.65 + Math.random() * 0.45);
+            const urgency = Math.pow(1 - d / 460, 1.4) * 3.4;
+            sn.vx += Math.cos(evadeAng) * urgency;
+            sn.vy += Math.sin(evadeAng) * urgency;
 
-      spaceJustPressed = false;
-    }
-
-    function handleRoleAction(p) {
-      if (p.role === 'chaser' || p.role === 'keeper') {
-        const dist = Math.hypot(quaffle.x - p.x, quaffle.y - p.y);
-        if (dist <= p.radius + quaffle.radius + 28) {
-          const angle = Math.atan2(quaffle.y - p.y, quaffle.x - p.x);
-          const kickPower = p.role === 'keeper' ? 16.5 : 14.5;
-          quaffle.vx = Math.cos(angle) * kickPower + p.vx * 0.3;
-          quaffle.vy = Math.sin(angle) * kickPower + p.vy * 0.3;
-        }
-      } else if (p.role === 'beater') {
-        for (const b of bludgers) {
-          if (!b.lockedBy && Math.hypot(b.x - p.x, b.y - p.y) <= p.radius + b.radius + 48) {
-            b.lockedBy = p;
-            p.aimingBludger = b;
-            p.aimTimer = 120;
-            break;
+            // Rebate qualquer componente de velocidade que apontasse na direção do Apanhador
+            const dot = sn.vx * (dx / d) + sn.vy * (dy / d);
+            if (dot < 0) {
+              sn.vx -= 1.6 * dot * (dx / d);
+              sn.vy -= 1.6 * dot * (dy / d);
+            }
           }
         }
-      } else if (p.role === 'seeker') {
-        const dist = Math.hypot(snitch.x - p.x, snitch.y - p.y);
-        if (dist <= p.radius + snitch.radius + 16) {
-          if (p.team === 'red') {
-            score.red += 3;
-            updateScoreHUD();
-            endGame('red', 'O Apanhador Vermelho capturou o Pomo (+3 pts)!');
+      });
+
+      const ms = fl ? 9.4 : 6.2, minSp = 4.2, s = Math.hypot(sn.vx, sn.vy);
+      if (s > ms) { sn.vx = sn.vx / s * ms; sn.vy = sn.vy / s * ms; }
+      else if (s < minSp && s > 0) { sn.vx = sn.vx / s * minSp; sn.vy = sn.vy / s * minSp; }
+      sn.x += sn.vx; sn.y += sn.vy; oval(sn, P.rx + 280, P.ry + 220, .92);
+
+      const me = pls.find(p => p.u) || pls[0]; cam.x += (me.x - cam.x) * .12; cam.y += (me.y - cam.y) * .12;
+      sp = 0; spRel = 0;
+
+    }
+
+    function doAct(p) {
+      if (p.r === 'chaser' || p.r === 'keeper') {
+        if (!qf.own && Math.hypot(qf.x - p.x, qf.y - p.y) <= p.rad + qf.rad + 32) {
+          const ang = Math.atan2(qf.y - p.y, qf.x - p.x);
+          qf.kcd = 16;
+          qf.vx = Math.cos(ang) * 17.5 + p.vx * .18;
+          qf.vy = Math.sin(ang) * 17.5 + p.vy * .18;
+        } else if (qf.own && qf.own.t !== p.t && Math.hypot(qf.x - p.x, qf.y - p.y) <= p.rad + qf.rad + 32) {
+          const ang = Math.atan2(qf.y - p.y, qf.x - p.x);
+          qf.own = null; qf.kcd = 16;
+          qf.vx = Math.cos(ang) * 17.5 + p.vx * .18;
+          qf.vy = Math.sin(ang) * 17.5 + p.vy * .18;
+        }
+      } else if (p.r === 'beater') {
+        for (const b of bls) {
+          if (!b.lk && Math.hypot(b.x - p.x, b.y - p.y) <= p.rad + b.rad + 48) { b.lk = p; p.ab = b; p.at = 60; break; }
+        }
+      } else if (p.r === 'seeker') {
+        if (Math.hypot(sn.x - p.x, sn.y - p.y) <= p.rad + sn.rad + 16) {
+          if (p.t === 'red') { score.red += 3; uHud(); end('O Apanhador da Grifinória capturou o Pomo (+3 pts)!'); }
+          else { score.blue += 3; uHud(); end('O Apanhador da Corvinal capturou o Pomo (+3 pts)!'); }
+        }
+      }
+    }
+
+    function fireB(bt) {
+      const b = bt.ab; if (!b) return;
+      b.lk = null; b.vx = Math.cos(bt.aa) * 21; b.vy = Math.sin(bt.aa) * 21; b.pt = 95; b.lt = bt.t; bt.ab = null; bt.at = 0;
+    }
+
+    function passLaneClear(from, to) {
+      const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      for (const e of pls) {
+        if (e.t === from.t) continue;
+        const ex = e.x - from.x, ey = e.y - from.y;
+        const proj = ex * ux + ey * uy;
+        if (proj > 0 && proj < len) {
+          const perp = Math.abs(ex * uy - ey * ux);
+          if (perp < 68) return false;
+        }
+      }
+      return true;
+    }
+
+    function botAI(p) {
+      if (p.cd > 0) p.cd--;
+      let tx = p.x, ty = p.y, ac = 0;
+      if (p.r === 'keeper') {
+        const dir = p.t === 'red' ? 1 : -1;
+        const teamHoops = HOOPS.filter(h => h.t === p.t);
+        let predY = qf.y + qf.vy * 8, targetHoop = teamHoops[1], bestThreat = Infinity;
+        teamHoops.forEach(h => {
+          const cyHoop = h.y - h.h * .35;
+          const d = Math.hypot(qf.x - h.x, predY - cyHoop);
+          if (d < bestThreat) { bestThreat = d; targetHoop = h; }
+        });
+        const frontX = targetHoop.x + dir * 75;
+        const cyHoop = targetHoop.y - targetHoop.h * .35;
+        const angBall = Math.atan2(qf.y - cyHoop, qf.x - targetHoop.x);
+        tx = frontX + Math.cos(angBall) * 22;
+        ty = cyHoop + Math.sin(angBall) * 48;
+        if (p.t === 'red') tx = Math.max(P.x - P.rx + 345, tx);
+        else tx = Math.min(P.x + P.rx - 345, tx);
+
+        const gx = p.t === 'red' ? P.x - P.rx : P.x + P.rx;
+        if (Math.hypot(qf.x - gx, qf.y - P.y) < KR - 20 && (!qf.own || qf.own.t !== p.t)) {
+          tx = qf.x + qf.vx * 3; ty = qf.y + qf.vy * 3;
+        }
+
+        if (qf.own === p) {
+          if (!p.charging) {
+            const mates = pls.filter(m => m.t === p.t && m.r === 'chaser' && m.stun === 0);
+            mates.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+            const targetMate = mates.find(m => passLaneClear(p, m)) || mates[0];
+            const distM = targetMate ? Math.hypot(targetMate.x - p.x, targetMate.y - p.y) : 600;
+            p.charging = 1; p.charge = 0;
+            p.targetCharge = Math.max(.35, Math.min(.9, distM / 780));
+            p.throwAng = targetMate ? Math.atan2(targetMate.y - p.y, targetMate.x - p.x) : (p.t === 'red' ? 0 : Math.PI);
+            if (targetMate) { qf.passTo = targetMate.id; qf.passT = 45; }
+          }
+          qf.relAng = p.throwAng;
+          p.charge = Math.min(1, p.charge + .038);
+          if (p.charge >= p.targetCharge) releaseThrow(p, p.throwAng, p.charge);
+        } else if (Math.hypot(qf.x - p.x, qf.y - p.y) <= p.rad + qf.rad + 28) {
+          ac = 1;
+        }
+      } else if (p.r === 'chaser') {
+        const dir = p.t === 'red' ? 1 : -1;
+        const eh = HOOPS.filter(h => h.t !== p.t);
+        const enemyKeeper = pls.find(k => k.t !== p.t && k.r === 'keeper');
+
+        let bestHoop = eh[0], bestHoopScore = -Infinity;
+        eh.forEach(h => {
+          const cyHoop = h.y - h.h * .35;
+          const keeperDist = enemyKeeper ? Math.hypot(enemyKeeper.x - h.x, enemyKeeper.y - cyHoop) : 200;
+          const myDist = Math.hypot(h.x - p.x, cyHoop - p.y);
+          const scH = keeperDist * 1.6 - myDist * .45;
+          if (scH > bestHoopScore) { bestHoopScore = scH; bestHoop = h; }
+        });
+
+        if (qf.own === p) {
+          const cyHoop = bestHoop.y - bestHoop.h * .35;
+          tx = bestHoop.x - dir * 140; ty = cyHoop;
+          const targetAng = Math.atan2(cyHoop - p.y, bestHoop.x - p.x);
+
+          if (p.charging) {
+            qf.relAng = p.throwAng;
+            p.charge = Math.min(1, p.charge + .035);
+            if (p.charge >= p.targetCharge) {
+              releaseThrow(p, p.throwAng, p.charge);
+              p.cd = 55;
+            }
           } else {
-            score.blue += 3;
-            updateScoreHUD();
-            endGame('blue', 'O Apanhador Azul capturou o Pomo (+3 pts)!');
+            let diffAng = targetAng - qf.relAng;
+            while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+            while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+            qf.relAng += diffAng * .12;
+
+            const distHoop = Math.hypot(bestHoop.x - p.x, cyHoop - p.y);
+            const pressure = pls.filter(e => e.t !== p.t && e.stun === 0 && Math.hypot(e.x - p.x, e.y - p.y) < 155).length;
+
+            const mates = pls.filter(m => m.t === p.t && m.id !== p.id && m.r === 'chaser' && m.stun === 0);
+            let bestPass = null, bestPassGain = 0;
+            mates.forEach(m => {
+              const dMate = Math.hypot(m.x - p.x, m.y - p.y);
+              if (dMate < 180 || dMate > 740 || !passLaneClear(p, m)) return;
+              const mDistHoop = Math.hypot(bestHoop.x - m.x, cyHoop - m.y);
+              const mPressure = pls.filter(e => e.t !== p.t && Math.hypot(e.x - m.x, e.y - m.y) < 140).length;
+              const gain = (distHoop - mDistHoop) + (pressure - mPressure) * 125 + (m.u ? 70 : 0);
+              if (gain > bestPassGain) { bestPassGain = gain; bestPass = m; }
+            });
+
+            if (distHoop < 500 && Math.abs(diffAng) < .28 && p.cd === 0) {
+              p.charging = 1; p.charge = 0;
+              p.targetCharge = Math.max(.55, Math.min(.95, distHoop / 540));
+              p.throwAng = targetAng;
+            } else if (bestPass && p.cd === 0 && p.holdT > 35 && (pressure > 0 || bestPassGain > 240)) {
+              const leadX = bestPass.x + bestPass.vx * 8;
+              const leadY = bestPass.y + bestPass.vy * 8;
+              const distP = Math.hypot(leadX - p.x, leadY - p.y);
+              p.charging = 1; p.charge = 0;
+              p.targetCharge = Math.max(.22, Math.min(.85, distP / 720));
+              p.throwAng = Math.atan2(leadY - p.y, leadX - p.x);
+              qf.passTo = bestPass.id; qf.passT = 55;
+            }
           }
-        }
-      }
-    }
-
-    function fireBludger(beater) {
-      const b = beater.aimingBludger;
-      if (!b) return;
-      b.lockedBy = null;
-      b.vx = Math.cos(beater.aimAngle) * 21;
-      b.vy = Math.sin(beater.aimAngle) * 21;
-      b.powerTimer = 95;
-      b.lastTeam = beater.team;
-      beater.aimingBludger = null;
-      beater.aimTimer = 0;
-    }
-
-    function updateSnitch() {
-      snitch.trail.push({ x: snitch.x, y: snitch.y });
-      if (snitch.trail.length > 14) snitch.trail.shift();
-
-      snitch.wanderAngle += (Math.random() - 0.5) * 0.55;
-      let ax = Math.cos(snitch.wanderAngle) * 0.45;
-      let ay = Math.sin(snitch.wanderAngle) * 0.45;
-
-      let fleeing = false;
-      players.forEach(p => {
-        if (p.role === 'seeker' && p.stunTimer === 0) {
-          const dx = snitch.x - p.x;
-          const dy = snitch.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 240 && dist > 0) {
-            fleeing = true;
-            const urgency = (240 - dist) / 240;
-            ax += (dx / dist) * 1.45 * urgency;
-            ay += (dy / dist) * 1.45 * urgency;
-            snitch.wanderAngle = Math.atan2(snitch.vy, snitch.vx);
-          }
-        }
-      });
-
-      const margin = 120;
-      if (snitch.x < margin) ax += 1.2;
-      if (snitch.x > WORLD_W - margin) ax -= 1.2;
-      if (snitch.y < margin) ay += 1.2;
-      if (snitch.y > WORLD_H - margin) ay -= 1.2;
-
-      snitch.vx = (snitch.vx + ax) * 0.94;
-      snitch.vy = (snitch.vy + ay) * 0.94;
-
-      const maxSpd = fleeing ? 9.2 : 6.2;
-      const spd = Math.hypot(snitch.vx, snitch.vy);
-      if (spd > maxSpd) {
-        snitch.vx = (snitch.vx / spd) * maxSpd;
-        snitch.vy = (snitch.vy / spd) * maxSpd;
-      }
-
-      snitch.x += snitch.vx;
-      snitch.y += snitch.vy;
-    }
-
-    function computeBotAI(p) {
-      if (p.aiCooldown > 0) p.aiCooldown--;
-      let tx = p.x, ty = p.y, action = false;
-
-      if (p.role === 'keeper') {
-        const homeX = p.team === 'red' ? PITCH.left + 130 : PITCH.right - 130;
-        tx = homeX;
-        ty = Math.max(PITCH.centerY - 240, Math.min(PITCH.centerY + 240, quaffle.y));
-        if (Math.hypot(quaffle.x - p.x, quaffle.y - p.y) < p.radius + quaffle.radius + 22) {
-          action = true;
-        }
-      } else if (p.role === 'chaser') {
-        const enemyHoops = HOOPS.filter(h => h.team !== p.team);
-        const targetHoop = enemyHoops[p.id % enemyHoops.length];
-        const distToQuaffle = Math.hypot(quaffle.x - p.x, quaffle.y - p.y);
-
-        if (distToQuaffle > 45) {
-          tx = quaffle.x;
-          ty = quaffle.y;
+        } else if (qf.own && qf.own.t === p.t) {
+          const carrier = qf.own;
+          const laneY = p.o !== 0 ? p.o * 1.35 : (carrier.y > P.y ? -260 : 260);
+          tx = Math.max(P.x - P.rx + 280, Math.min(P.x + P.rx - 280, carrier.x + dir * 320));
+          ty = Math.max(P.y - P.ry + 160, Math.min(P.y + P.ry - 160, P.y + laneY));
         } else {
-          tx = targetHoop.x;
-          ty = targetHoop.y;
-          if (Math.hypot(targetHoop.x - p.x, targetHoop.y - p.y) < 420 && p.aiCooldown === 0) {
-            action = true;
-            p.aiCooldown = 45;
+          const chs = pls.filter(c => c.t === p.t && c.r === 'chaser');
+          chs.sort((a, b) => Math.hypot(a.x - qf.x, a.y - qf.y) - Math.hypot(b.x - qf.x, b.y - qf.y));
+          const isClosest = (qf.passTo === p.id) || (chs[0] && chs[0].id === p.id);
+          if (isClosest) {
+            tx = qf.x + qf.vx * 4; ty = qf.y + qf.vy * 4;
+            if (qf.own && qf.own.t !== p.t && Math.hypot(qf.x - p.x, qf.y - p.y) <= p.rad + qf.rad + 30 && p.cd === 0) { ac = 1; p.cd = 35; }
+          } else {
+            tx = qf.x - dir * 210; ty = qf.y + p.o;
           }
         }
-      } else if (p.role === 'beater') {
-        let nearest = null, bestDist = Infinity;
-        bludgers.forEach(b => {
-          if (!b.lockedBy) {
-            const d = Math.hypot(b.x - p.x, b.y - p.y);
-            if (d < bestDist) { bestDist = d; nearest = b; }
-          }
-        });
-        if (nearest) {
-          tx = nearest.x;
-          ty = nearest.y;
-          if (bestDist <= p.radius + nearest.radius + 35 && p.aiCooldown === 0) {
-            action = true;
-            p.aiCooldown = 180;
-          }
-        } else {
-          tx = PITCH.centerX;
-          ty = PITCH.centerY;
-        }
-      } else if (p.role === 'seeker') {
-        tx = snitch.x + snitch.vx * 6;
-        ty = snitch.y + snitch.vy * 6;
-        const dist = Math.hypot(snitch.x - p.x, snitch.y - p.y);
-        if (dist <= p.radius + snitch.radius + 12 && p.aiCooldown === 0) {
-          if (Math.random() < 0.22) action = true;
-          p.aiCooldown = 18;
-        }
+      } else if (p.r === 'beater') {
+        const bts = pls.filter(b => b.t === p.t && b.r === 'beater'), idx = bts.findIndex(b => b.id === p.id), tb = bls[idx % bls.length];
+        if (tb && !tb.lk) { tx = tb.x; ty = tb.y; if (Math.hypot(tb.x - p.x, tb.y - p.y) <= p.rad + tb.rad + 35 && p.cd === 0) { ac = 1; p.cd = 170; } }
+        else { tx = P.x + (p.t === 'red' ? -220 : 220); ty = P.y + p.o; }
+      } else if (p.r === 'seeker') {
+        tx = sn.x + sn.vx * 6; ty = sn.y + sn.vy * 6;
+        if (Math.hypot(sn.x - p.x, sn.y - p.y) <= p.rad + sn.rad + 12 && p.cd === 0) { if (Math.random() < .22) ac = 1; p.cd = 18; }
       }
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+      return { mx: dx / d, my: dy / d, ac };
+    }
 
-      const dx = tx - p.x;
-      const dy = ty - p.y;
-      const d = Math.hypot(dx, dy) || 1;
-      return { mx: dx / d, my: dy / d, action };
+    function drawHoopBack(h) {
+      const cyHoop = h.y - h.h * .35;
+      const rx = 17, ry = HR;
+      cx.beginPath(); cx.ellipse(h.x, h.y, 18, 7, 0, 0, 6.283); cx.fillStyle = 'rgba(0,0,0,.32)'; cx.fill();
+      const grad = cx.createLinearGradient(h.x - 4, 0, h.x + 4, 0);
+      grad.addColorStop(0, '#a16207'); grad.addColorStop(.5, '#fef08a'); grad.addColorStop(1, '#854d0e');
+      cx.fillStyle = grad;
+      cx.fillRect(h.x - 3.5, cyHoop + ry - 2, 7, h.y - (cyHoop + ry) + 2);
+
+      const backStart = h.t === 'red' ? Math.PI * .5 : -Math.PI * .5;
+      const backEnd = h.t === 'red' ? Math.PI * 1.5 : Math.PI * .5;
+      cx.beginPath();
+      cx.ellipse(h.x, cyHoop, rx, ry, 0, backStart, backEnd);
+      cx.lineWidth = 7; cx.strokeStyle = '#b45309'; cx.stroke();
+      cx.lineWidth = 3.5; cx.strokeStyle = '#fde047'; cx.stroke();
+
+      cx.beginPath(); cx.ellipse(h.x, cyHoop, rx - 2, ry - 2, 0, 0, 6.283);
+      cx.fillStyle = 'rgba(255,255,255,.04)'; cx.fill();
+    }
+
+    function drawHoopFront(h) {
+      const cyHoop = h.y - h.h * .35;
+      const rx = 17, ry = HR;
+      const frontStart = h.t === 'red' ? -Math.PI * .5 : Math.PI * .5;
+      const frontEnd = h.t === 'red' ? Math.PI * .5 : Math.PI * 1.5;
+      cx.beginPath();
+      cx.ellipse(h.x, cyHoop, rx, ry, 0, frontStart, frontEnd);
+      cx.lineWidth = 7.5; cx.strokeStyle = '#92400e'; cx.stroke();
+      cx.lineWidth = 4; cx.strokeStyle = '#facc15'; cx.stroke();
     }
 
     function draw() {
-      ctx.fillStyle = '#0b1324';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      cx.fillStyle = '#07150d'; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.save(); cx.translate(cv.width / 2, cv.height / 2); cx.scale(sc, sc); cx.translate(-cam.x, -cam.y);
 
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.scale(viewScale, viewScale);
-      ctx.translate(-camera.x, -camera.y);
+      cx.beginPath(); cx.ellipse(P.x, P.y, P.rx + 310, P.ry + 250, 0, 0, 6.283); cx.fillStyle = '#0d2618'; cx.fill();
+      cx.lineWidth = 4; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.stroke();
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(40, 40, WORLD_W - 80, WORLD_H - 80);
+      cx.save(); cx.beginPath(); cx.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, 6.283); cx.clip();
+      cx.fillStyle = '#15803d'; cx.fillRect(P.x - P.rx, P.y - P.ry, P.rx * 2, P.ry * 2);
+      cx.fillStyle = '#166534'; const sw = (P.rx * 2) / 16;
+      for (let i = 0; i < 16; i += 2)cx.fillRect(P.x - P.rx + i * sw, P.y - P.ry, sw, P.ry * 2);
+      cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 4;
+      cx.beginPath(); cx.moveTo(P.x, P.y - P.ry); cx.lineTo(P.x, P.y + P.ry); cx.stroke();
+      cx.beginPath(); cx.arc(P.x, P.y, 150, 0, 6.283); cx.stroke();
 
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(PITCH.left, PITCH.top, PITCH.width, PITCH.height);
+      cx.fillStyle = 'rgba(255,255,255,.07)';
+      cx.beginPath(); cx.arc(P.x - P.rx, P.y, KR, -1.57, 1.57); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.arc(P.x + P.rx, P.y, KR, 1.57, -1.57); cx.fill(); cx.stroke();
 
-      ctx.fillStyle = '#166534';
-      const stripeW = PITCH.width / 12;
-      for (let i = 0; i < 12; i += 2) {
-        ctx.fillRect(PITCH.left + i * stripeW, PITCH.top, stripeW, PITCH.height);
+      // Faixa interna tracejada indicando o limite máximo de avanço do Goleiro
+      cx.save();
+      cx.strokeStyle = 'rgba(255,255,255,.35)';
+      cx.lineWidth = 2;
+      cx.setLineDash([6, 6]);
+      cx.beginPath(); cx.arc(P.x - P.rx, P.y, KR - 72, -1.57, 1.57); cx.stroke();
+      cx.beginPath(); cx.arc(P.x + P.rx, P.y, KR - 72, 1.57, -1.57); cx.stroke();
+      cx.restore();
+
+      cx.restore();
+
+      cx.beginPath(); cx.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, 6.283); cx.lineWidth = 6; cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.stroke();
+      cx.save(); cx.beginPath(); cx.setLineDash([12, 12]); cx.ellipse(P.x, P.y, P.rx + 28, P.ry + 24, 0, 0, 6.283); cx.lineWidth = 2; cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.stroke(); cx.restore();
+
+      HOOPS.forEach(drawHoopBack);
+
+
+      if (qf) {
+        cx.save(); cx.translate(qf.x, qf.y); cx.rotate(qf.ang);
+        cx.beginPath(); cx.arc(0, 0, qf.rad, 0, 6.283);
+        cx.fillStyle = '#4a0416'; cx.fill();
+        cx.lineWidth = 3; cx.strokeStyle = '#9f1239'; cx.stroke();
+        cx.strokeStyle = 'rgba(253,164,175,.38)'; cx.lineWidth = 1.8;
+        cx.beginPath(); cx.arc(-7, 0, 10, -1.05, 1.05); cx.stroke();
+        cx.beginPath(); cx.arc(7, 0, 10, 2.09, 4.19); cx.stroke();
+        cx.beginPath(); cx.arc(-5, -6, 4, 0, 6.283); cx.fillStyle = 'rgba(255,255,255,.22)'; cx.fill();
+        cx.restore();
       }
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(PITCH.left, PITCH.top, PITCH.width, PITCH.height);
+      HOOPS.forEach(drawHoopFront);
 
-      ctx.beginPath();
-      ctx.moveTo(PITCH.centerX, PITCH.top);
-      ctx.lineTo(PITCH.centerX, PITCH.bottom);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(PITCH.centerX, PITCH.centerY, 160, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.strokeRect(PITCH.left, PITCH.centerY - 320, 260, 640);
-      ctx.strokeRect(PITCH.right - 260, PITCH.centerY - 320, 260, 640);
-
-      HOOPS.forEach(h => {
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, HOOP_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = h.team === 'red' ? 'rgba(239,68,68,0.2)' : 'rgba(59,130,246,0.2)';
-        ctx.fill();
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#facc15';
-        ctx.stroke();
+      bls.forEach(b => {
+        cx.beginPath(); cx.arc(b.x, b.y, b.rad, 0, 6.283);
+        cx.fillStyle = '#09090b'; cx.fill();
+        cx.lineWidth = b.pt > 0 ? 3 : 2;
+        cx.strokeStyle = b.pt > 0 ? '#f97316' : '#27272a';
+        cx.stroke();
       });
 
-      if (quaffle) {
-        ctx.beginPath();
-        ctx.arc(quaffle.x, quaffle.y, quaffle.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#991b1b';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#fca5a5';
-        ctx.stroke();
-      }
-
-      bludgers.forEach(b => {
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-        ctx.fillStyle = b.powerTimer > 0 ? '#f97316' : '#1e293b';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = b.powerTimer > 0 ? '#fef08a' : '#94a3b8';
-        ctx.stroke();
-      });
-
-      const roleLabels = { chaser: 'ART', keeper: 'GOL', beater: 'BAT', seeker: 'APA' };
-      players.forEach(p => {
-        if (p.aimingBludger) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.setLineDash([8, 6]);
-          ctx.moveTo(p.aimingBludger.x, p.aimingBludger.y);
-          ctx.lineTo(
-            p.aimingBludger.x + Math.cos(p.aimAngle) * 260,
-            p.aimingBludger.y + Math.sin(p.aimAngle) * 260
-          );
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          ctx.restore();
+      const now = Date.now();
+      const zOrder = { beater: 1, seeker: 2, chaser: 3, keeper: 4 };
+      [...pls].sort((a, b) => zOrder[a.r] - zOrder[b.r]).forEach(p => {
+        if (p.ab) {
+          cx.save(); cx.beginPath(); cx.setLineDash([8, 6]); cx.moveTo(p.ab.x, p.ab.y);
+          cx.lineTo(p.ab.x + Math.cos(p.aa) * 260, p.ab.y + Math.sin(p.aa) * 260);
+          cx.strokeStyle = '#facc15'; cx.lineWidth = 4; cx.stroke(); cx.restore();
+        }
+        if (sn && p.r === 'seeker' && Math.hypot(sn.x - p.x, sn.y - p.y) <= p.rad + sn.rad + 16) {
+          cx.beginPath(); cx.arc(p.x, p.y, p.rad + 12, 0, 6.283); cx.strokeStyle = '#facc15'; cx.lineWidth = 3; cx.stroke();
         }
 
-        if (snitch && p.role === 'seeker' && Math.hypot(snitch.x - p.x, snitch.y - p.y) <= p.radius + snitch.radius + 16) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius + 12, 0, Math.PI * 2);
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 3;
-          ctx.stroke();
+        // Destaque máximo para o jogador controlado pelo usuário: dois anéis concêntricos de cores contrastantes + pulso de ação
+        if (p.u) {
+          const wave = Math.sin(now * .009) * 2.2;
+          const isActing = spHeld || p.charging || p.actPulse > 0;
+
+          // Anel externo (Ciano vibrante, expande e muda para Dourado ao apertar Espaço/Ação)
+          cx.save();
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.rad + 13 + wave + (p.actPulse * 8), 0, 6.283);
+          cx.strokeStyle = isActing ? 'rgba(250,204,21,.95)' : 'rgba(34,211,238,.82)';
+          cx.lineWidth = isActing ? 3.5 : 2.5;
+          cx.stroke();
+
+          // Anel intermediário (Dourado/Amarelo brilhante girando levemente)
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.rad + 7, now * .003, now * .003 + Math.PI * 1.65);
+          cx.strokeStyle = isActing ? '#ffffff' : '#facc15';
+          cx.lineWidth = 3;
+          cx.stroke();
+          cx.restore();
         }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.team === 'red' ? '#dc2626' : '#2563eb';
-        ctx.fill();
-        ctx.lineWidth = p.isUser ? 4 : 2.5;
-        ctx.strokeStyle = p.isUser ? '#facc15' : '#ffffff';
-        ctx.stroke();
+        if (p.r === 'beater') {
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.fa - .6);
+          cx.fillStyle = '#92400e'; cx.strokeStyle = '#fde68a'; cx.lineWidth = 1.5;
+          cx.beginPath(); cx.roundRect(10, -4.5, 19, 9, 4); cx.fill(); cx.stroke();
+          cx.restore();
+        }
+        // Disco do jogador (pisca para dourado/alaranjado vivo enquanto aperta Espaço/Ação)
+        cx.beginPath(); cx.arc(p.x, p.y, p.rad, 0, 6.283);
+        if (p.u && (spHeld || p.charging || p.actPulse > .25)) {
+          cx.fillStyle = p.charging ? '#f59e0b' : '#eab308';
+        } else {
+          cx.fillStyle = p.t === 'red' ? '#dc2626' : '#2563eb';
+        }
+        cx.fill();
+        cx.lineWidth = p.u ? 4 : 2.5;
+        cx.strokeStyle = p.u ? '#fef08a' : '#fff';
+        cx.stroke();
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(roleLabels[p.role], p.x, p.y);
+        cx.fillStyle = p.u && (spHeld || p.charging || p.actPulse > .25) ? '#0f172a' : '#fff';
+        cx.font = 'bold 13px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(p.l, p.x, p.y + .5);
 
-        if (p.stunTimer > 0) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = '#38bdf8';
-          ctx.setLineDash([5, 5]);
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.restore();
+        // Barra de força de arremesso/passe acima do jogador com a Goles dominada
+        if (qf && qf.own === p && p.charging) {
+          const bw = 48, bh = 7, bx = p.x - bw / 2, by = p.y - p.rad - (p.u ? 23 : 15);
+          cx.fillStyle = 'rgba(15,23,42,.85)';
+          cx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+          const fillCol = p.charge < .4 ? '#22c55e' : p.charge < .78 ? '#facc15' : '#ef4444';
+          cx.fillStyle = fillCol;
+          cx.fillRect(bx, by, bw * p.charge, bh);
+          cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 1;
+          cx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+        }
+
+        if (p.stun > 0) {
+          cx.save(); cx.beginPath(); cx.arc(p.x, p.y, p.rad + 7, 0, 6.283); cx.strokeStyle = '#38bdf8'; cx.setLineDash([5, 5]); cx.lineWidth = 3; cx.stroke(); cx.restore();
         }
       });
 
-      if (snitch) {
-        snitch.trail.forEach((t, idx) => {
-          ctx.beginPath();
-          ctx.arc(t.x, t.y, snitch.radius * (idx / snitch.trail.length), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(250, 204, 21, ${(idx / snitch.trail.length) * 0.45})`;
-          ctx.fill();
+      if (sn) {
+        sn.tr.forEach((t, i) => {
+          cx.beginPath(); cx.arc(t.x, t.y, sn.rad * (i / sn.tr.length), 0, 6.283);
+          cx.fillStyle = `rgba(250,204,21,${(i / sn.tr.length) * .5})`; cx.fill();
         });
-
-        const flap = Math.sin(Date.now() * 0.04) * 6;
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(snitch.x, snitch.y);
-        ctx.lineTo(snitch.x - 10, snitch.y - 5 + flap);
-        ctx.moveTo(snitch.x, snitch.y);
-        ctx.lineTo(snitch.x + 10, snitch.y - 5 - flap);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(snitch.x, snitch.y, snitch.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#facc15';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
+        cx.beginPath(); cx.arc(sn.x, sn.y, sn.rad, 0, 6.283);
+        cx.fillStyle = '#facc15'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#fef08a'; cx.stroke();
       }
+      cx.restore();
 
-      ctx.restore();
-
-      drawSnitchIndicator();
-
-      if (flashMsg.timer > 0) {
-        ctx.fillStyle = flashMsg.color;
-        ctx.font = `bold ${canvas.width < 600 ? 20 : 32}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(flashMsg.text, canvas.width / 2, 95);
+      drawMinimap();
+      if (ban.tm > 0) {
+        cx.save();
+        const fz = cv.width < 600 ? 18 : 26;
+        cx.font = `bold ${fz}px sans-serif`;
+        const tw = cx.measureText(ban.t).width + 36;
+        const bx = cv.width / 2 - tw / 2, by = 18;
+        cx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        cx.strokeStyle = ban.c;
+        cx.lineWidth = 2.5;
+        cx.beginPath();
+        cx.roundRect(bx, by, tw, fz + 20, 999);
+        cx.fill();
+        cx.stroke();
+        cx.fillStyle = ban.c;
+        cx.textAlign = 'center';
+        cx.textBaseline = 'middle';
+        cx.fillText(ban.t, cv.width / 2, by + (fz + 20) / 2);
+        cx.restore();
       }
     }
+    function drawMinimap() {
+      const me = pls.find(p => p.u);
+      const myRole = me ? me.r : 'chaser';
+      const mw = cv.width < 600 ? 128 : 175, mh = Math.round(mw * (P.ry / P.rx));
+      const mx = 14, my = 14, sx = mw / (P.rx * 2), sy = mh / (P.ry * 2);
+      cx.save();
+      cx.fillStyle = 'rgba(15,23,42,.78)';
+      cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.roundRect(mx - 6, my - 6, mw + 12, mh + 12, 10); cx.fill(); cx.stroke();
 
-    function drawSnitchIndicator() {
-      if (!gameRunning || !snitch) return;
-      const sx = (snitch.x - camera.x) * viewScale + canvas.width / 2;
-      const sy = (snitch.y - camera.y) * viewScale + canvas.height / 2;
-      const pad = 28;
+      const cx0 = mx + mw / 2, cy0 = my + mh / 2;
+      cx.beginPath(); cx.ellipse(cx0, cy0, mw / 2, mh / 2, 0, 0, 6.283);
+      cx.fillStyle = 'rgba(21,128,61,.55)'; cx.fill();
+      cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 1; cx.stroke();
+      cx.beginPath(); cx.moveTo(cx0, cy0 - mh / 2); cx.lineTo(cx0, cy0 + mh / 2); cx.stroke();
 
-      if (sx < 0 || sx > canvas.width || sy < 0 || sy > canvas.height) {
-        const angle = Math.atan2(sy - canvas.height / 2, sx - canvas.width / 2);
-        const ix = Math.max(pad, Math.min(canvas.width - pad, canvas.width / 2 + Math.cos(angle) * (canvas.width / 2 - pad)));
-        const iy = Math.max(pad + 48, Math.min(canvas.height - pad, canvas.height / 2 + Math.sin(angle) * (canvas.height / 2 - pad)));
-
-        ctx.save();
-        ctx.translate(ix, iy);
-        ctx.rotate(angle);
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(12, 0);
-        ctx.lineTo(-8, -7);
-        ctx.lineTo(-8, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      // Aros aparecem apenas para Artilheiro e Goleiro
+      if (myRole === 'chaser' || myRole === 'keeper') {
+        HOOPS.forEach(h => {
+          cx.beginPath(); cx.arc(cx0 + (h.x - P.x) * sx, cy0 + (h.y - P.y) * sy, 2.2, 0, 6.283);
+          cx.fillStyle = '#facc15'; cx.fill();
+        });
       }
+
+      // Balaços aparecem apenas para Batedor
+      if (myRole === 'beater') {
+        bls.forEach(b => {
+          const bx = cx0 + (b.x - P.x) * sx, by = cy0 + (b.y - P.y) * sy;
+          cx.beginPath(); cx.arc(bx, by, 3.8, 0, 6.283);
+          cx.fillStyle = b.pt > 0 ? '#f97316' : '#09090b'; cx.fill();
+          cx.lineWidth = 1.2; cx.strokeStyle = '#fde047'; cx.stroke();
+        });
+      }
+
+      // Jogadores filtrados conforme a sua posição atual
+      pls.forEach(p => {
+        const show = (myRole === 'beater' && p.r === 'beater') ||
+          ((myRole === 'chaser' || myRole === 'keeper') && (p.r === 'chaser' || p.r === 'keeper')) ||
+          (myRole === 'seeker' && p.r === 'seeker');
+        if (!show) return;
+
+        const px = cx0 + (p.x - P.x) * sx, py = cy0 + (p.y - P.y) * sy;
+        cx.beginPath(); cx.arc(px, py, p.u ? 4.2 : 2.8, 0, 6.283);
+        cx.fillStyle = p.u ? '#22d3ee' : (p.t === 'red' ? '#ef4444' : '#3b82f6');
+        cx.fill();
+        if (p.u) { cx.lineWidth = 1.2; cx.strokeStyle = '#fff'; cx.stroke(); }
+      });
+
+      // Goles com maior destaque para Artilheiro e Goleiro
+      if ((myRole === 'chaser' || myRole === 'keeper') && qf) {
+        const qx = cx0 + (qf.x - P.x) * sx, qy = cy0 + (qf.y - P.y) * sy;
+        cx.beginPath(); cx.arc(qx, qy, 5.2, 0, 6.283);
+        cx.fillStyle = 'rgba(253,164,175,0.35)'; cx.fill();
+        cx.beginPath(); cx.arc(qx, qy, 3.8, 0, 6.283);
+        cx.fillStyle = '#fda4af'; cx.fill();
+        cx.lineWidth = 1.3; cx.strokeStyle = '#ffffff'; cx.stroke();
+      }
+      cx.restore();
     }
 
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
-    }
-    loop();
-  </script>
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    uLabels(); init(1); loop();</script>
 </body>
+
 </html>
