@@ -419,6 +419,8 @@
     ];
     let sc = .72, role = 'chaser', diff = 'medium', paused = 0, over = 0, score = { red: 0, blue: 0 }, gcd = 0, ban = { t: '', c: '#facc15', tm: 0 };
     let pls = [], qf = null, bls = [], sn = null, cam = { x: P.x, y: P.y }, keys = {}, sp = 0, spHeld = 0, spRel = 0, joy = { x: 0, y: 0 };
+    let cssLandscape = false;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     function rsz() {
       const r = wr.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
@@ -439,9 +441,13 @@
 
     const jz = document.getElementById('joy-z'), jk = document.getElementById('joy-k'); let jid = null;
     function uJoy(x, y) {
-      const r = jz.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy), m = 36;
+      const r = jz.getBoundingClientRect();
+      const rawX = x - (r.left + r.width / 2), rawY = y - (r.top + r.height / 2);
+      const dx = cssLandscape ? rawY : rawX;
+      const dy = cssLandscape ? -rawX : rawY;
+      const d = Math.hypot(dx, dy), m = 36;
       const nx = d > m ? dx / d * m : dx, ny = d > m ? dy / d * m : dy;
-      jk.style.transform = `translate(${nx}px,${ny}px)`; joy.x = nx / m; joy.y = ny / m;
+      jk.style.transform = 'translate(' + nx + 'px,' + ny + 'px)'; joy.x = nx / m; joy.y = ny / m;
     }
     function rJoy() { jid = null; jk.style.transform = 'translate(0,0)'; joy.x = 0; joy.y = 0; }
     jz.addEventListener('touchstart', e => { e.preventDefault(); if (jid === null && e.changedTouches.length) { jid = e.changedTouches[0].identifier; uJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } }, { passive: false });
@@ -459,12 +465,13 @@
 
     function uAim(clientX, clientY) {
       const r = ab.getBoundingClientRect();
-      const dx = clientX - (r.left + r.width / 2);
-      const dy = clientY - (r.top + r.height / 2);
+      const rawX = clientX - (r.left + r.width / 2), rawY = clientY - (r.top + r.height / 2);
+      const dx = cssLandscape ? rawY : rawX;
+      const dy = cssLandscape ? -rawX : rawY;
       const d = Math.hypot(dx, dy), m = 34;
       const nx = d > m ? (dx / d) * m : dx;
       const ny = d > m ? (dy / d) * m : dy;
-      ak.style.transform = `translate(${nx}px, ${ny}px)`;
+      ak.style.transform = 'translate(' + nx + 'px, ' + ny + 'px)';
       aimJoy.x = nx / m;
       aimJoy.y = ny / m;
       if (d > 8) aimJoy.ang = Math.atan2(dy, dx);
@@ -520,80 +527,130 @@
     document.getElementById('role-sel').addEventListener('change', e => { role = e.target.value; uLabels(); init(0); });
     document.querySelectorAll('.db').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.db').forEach(x => x.classList.remove('on')); b.classList.add('on'); diff = b.dataset.d; }));
 
-    // Botão de Tela Cheia + Rotação Paisagem (Landscape) no canto superior direito
+    const pb = document.getElementById('pause'), md = document.getElementById('modal'), mt = document.getElementById('m-t'), mde = document.getElementById('m-d'), mb = document.getElementById('m-b');
+
+    const oldHud = document.getElementById('sc-r')?.closest('header, nav, .hud, .top, #hud, #top') || document.getElementById('sc-r')?.parentElement?.parentElement;
+    if (oldHud && oldHud !== document.body && oldHud !== wr) oldHud.style.display = 'none';
+
+    pb.style.cssText = 'position:fixed;top:14px;right:14px;z-index:99999;width:42px;height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.45);background:rgba(15,23,42,.85);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;';
+    document.body.appendChild(pb);
+
     const fsBtn = document.createElement('button');
     fsBtn.id = 'fs-btn';
     fsBtn.type = 'button';
     fsBtn.innerHTML = '⛶';
     fsBtn.title = 'Tela Cheia (Deitado)';
-    fsBtn.style.cssText = 'position:fixed;top:56px;right:14px;z-index:9999;width:42px;height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(15,23,42,.85);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;';
+    fsBtn.style.cssText = 'position:fixed;top:14px;right:64px;z-index:99999;width:42px;height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.45);background:rgba(15,23,42,.85);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
 
-    async function toggleFullscreen(e) {
+    function applyCssLandscape(on) {
+      cssLandscape = on;
+      const b = document.body;
+      if (on) {
+        b.style.position = 'fixed';
+        b.style.top = '0';
+        b.style.left = '100vw';
+        b.style.width = '100vh';
+        b.style.height = '100vw';
+        b.style.transform = 'rotate(90deg)';
+        b.style.transformOrigin = 'top left';
+        fsBtn.innerHTML = '✕';
+      } else {
+        b.style.position = '';
+        b.style.top = '';
+        b.style.left = '';
+        b.style.width = '';
+        b.style.height = '';
+        b.style.transform = '';
+        b.style.transformOrigin = '';
+        fsBtn.innerHTML = '⛶';
+      }
+      setTimeout(rsz, 100);
+    }
+
+    function toggleFullscreen(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       const el = document.documentElement;
-      const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+      const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
 
-      if (!isFs) {
-        try {
-          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
-          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-          else if (el.msRequestFullscreen) await el.msRequestFullscreen();
-
-          // Gira automaticamente para deitado (landscape) mesmo se o celular estiver em pé
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape').catch(() => { });
+      if (!isNativeFs && !cssLandscape) {
+        if (isIOS) {
+          if (window.innerHeight > window.innerWidth) {
+            applyCssLandscape(true);
+            ban = { t: 'Dica iOS: Compartilhar -> Tela de Início p/ ocultar barra', c: '#38bdf8', tm: 160 };
+          } else {
+            ban = { t: 'Dica iOS: Compartilhar -> Adicionar à Tela de Início', c: '#38bdf8', tm: 160 };
           }
-          fsBtn.innerHTML = '✕';
-          setTimeout(rsz, 120);
-        } catch (err) {
-          // Fallback para iPhone/Safari que bloqueia API de Fullscreen em abas comuns
-          ban = { t: 'No iPhone: Compartilhar → Adicionar à Tela de Início', c: '#38bdf8', tm: 180 };
+          return;
+        }
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          req.call(el).then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => { });
+            }
+            fsBtn.innerHTML = '✕';
+            setTimeout(rsz, 120);
+          }).catch(() => {
+            if (window.innerHeight > window.innerWidth) applyCssLandscape(true);
+          });
+        } else if (window.innerHeight > window.innerWidth) {
+          applyCssLandscape(true);
         }
       } else {
-        try {
+        if (cssLandscape) applyCssLandscape(false);
+        if (isNativeFs) {
           if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-          else if (document.msExitFullscreen) await document.msExitFullscreen();
-        } catch (err) { }
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document).catch(() => { });
+        }
         fsBtn.innerHTML = '⛶';
         setTimeout(rsz, 120);
       }
     }
 
-    fsBtn.addEventListener('click', toggleFullscreen);
+    let lastTap = 0;
+    fsBtn.addEventListener('touchend', e => {
+      lastTap = Date.now();
+      toggleFullscreen(e);
+    }, { passive: false });
+    fsBtn.addEventListener('click', e => {
+      if (Date.now() - lastTap < 400) return;
+      toggleFullscreen(e);
+    });
     document.addEventListener('fullscreenchange', () => {
-      fsBtn.innerHTML = document.fullscreenElement ? '✕' : '⛶';
+      if (!document.fullscreenElement && !cssLandscape) fsBtn.innerHTML = '⛶';
       rsz();
     });
     document.body.appendChild(fsBtn);
 
+    const pauseBox = mb.parentElement;
+    if (pauseBox && !document.getElementById('pause-controls-panel')) {
+      const panel = document.createElement('div');
+      panel.id = 'pause-controls-panel';
+      panel.style.cssText = 'margin:14px 0 18px;display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;';
 
-    // Seletor de Posição dentro do Menu de Pausa (troca em tempo real sem zerar o placar)
-    const resumeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toLowerCase().includes('continuar'));
-    const pauseBox = resumeBtn ? resumeBtn.parentElement : null;
-    if (pauseBox && !document.getElementById('pause-role')) {
-      const pWrap = document.createElement('div');
-      pWrap.style.cssText = 'margin:14px 0 18px;display:flex;flex-direction:column;gap:6px;align-items:center;';
-      pWrap.innerHTML = `
-        <label for="pause-role" style="font-size:13px;color:#334155;font-weight:700;">Trocar Posição:</label>
-        <select id="pause-role" style="padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;outline:none;">
-          <option value="chaser">Artilheiro (A)</option>
-          <option value="beater">Batedor (B)</option>
-          <option value="keeper">Goleiro (G)</option>
-          <option value="seeker">Apanhador (P)</option>
-        </select>
-      `;
-      pauseBox.insertBefore(pWrap, resumeBtn);
+      const scoreRow = document.createElement('div');
+      scoreRow.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:14px;background:#f1f5f9;padding:8px 18px;border-radius:12px;border:1px solid #cbd5e1;font-weight:800;font-size:16px;';
+      scoreRow.innerHTML = '<span style="color:#dc2626;">Grifinória <span id="ps-red">0</span></span><span style="color:#64748b;">×</span><span style="color:#2563eb;"><span id="ps-blue">0</span> Corvinal</span>';
+
+      const roleWrap = document.createElement('div');
+      roleWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;';
+      roleWrap.innerHTML = '<label for="pause-role" style="font-size:12px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.4px;">Posição</label><select id="pause-role" style="padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;outline:none;min-width:190px;text-align:center;"><option value="chaser">Artilheiro (A)</option><option value="beater">Batedor (B)</option><option value="keeper">Goleiro (G)</option><option value="seeker">Apanhador (P)</option></select>';
+
+      const diffWrap = document.createElement('div');
+      diffWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;';
+      diffWrap.innerHTML = '<span style="font-size:12px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.4px;">Dificuldade</span><div id="pause-diff-group" style="display:flex;gap:6px;"><button type="button" data-pd="easy" style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">Fácil</button><button type="button" data-pd="medium" style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">Médio</button><button type="button" data-pd="hard" style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;">Difícil</button></div>';
+
+      panel.appendChild(scoreRow);
+      panel.appendChild(roleWrap);
+      panel.appendChild(diffWrap);
+      pauseBox.insertBefore(panel, mb);
 
       const pSel = document.getElementById('pause-role');
       const mainSel = document.getElementById('role-sel');
-      pSel.value = role;
-
-      mainSel.addEventListener('change', () => { pSel.value = role; });
       pSel.addEventListener('change', e => {
         role = e.target.value;
-        mainSel.value = role;
+        if (mainSel) mainSel.value = role;
         uLabels();
 
         const curMe = pls.find(p => p.u);
@@ -601,21 +658,57 @@
         const nextMe = pls.find(p => p.t === 'red' && p.r === role);
         if (nextMe) { nextMe.u = 1; nextMe.l = 'V'; }
       });
+
+      document.querySelectorAll('#pause-diff-group button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          diff = btn.dataset.pd;
+          document.querySelectorAll('.db').forEach(x => x.classList.toggle('on', x.dataset.d === diff));
+          syncPausePanel();
+        });
+      });
+
+      const rstPauseBtn = document.createElement('button');
+      rstPauseBtn.type = 'button';
+      rstPauseBtn.textContent = 'Reiniciar Partida';
+      rstPauseBtn.style.cssText = 'margin-top:8px;padding:7px 16px;border-radius:999px;border:1px solid #cbd5e1;background:transparent;color:#475569;font-size:13px;font-weight:600;cursor:pointer;display:block;margin-left:auto;margin-right:auto;';
+      rstPauseBtn.addEventListener('click', () => init(1));
+      pauseBox.appendChild(rstPauseBtn);
     }
 
+    function syncPausePanel() {
+      const rEl = document.getElementById('ps-red'), bEl = document.getElementById('ps-blue');
+      if (rEl) rEl.textContent = score.red;
+      if (bEl) bEl.textContent = score.blue;
 
-    const pb = document.getElementById('pause'), md = document.getElementById('modal'), mt = document.getElementById('m-t'), mde = document.getElementById('m-d'), mb = document.getElementById('m-b');
+      const pSel = document.getElementById('pause-role');
+      if (pSel) pSel.value = role;
+
+      document.querySelectorAll('#pause-diff-group button').forEach(btn => {
+        const active = btn.dataset.pd === diff;
+        btn.style.background = active ? '#1d4ed8' : '#f8fafc';
+        btn.style.color = active ? '#ffffff' : '#0f172a';
+        btn.style.borderColor = active ? '#1d4ed8' : '#cbd5e1';
+      });
+    }
+
     pb.addEventListener('click', () => {
       if (over) return; paused = !paused; pb.textContent = paused ? '▶' : 'II';
-      if (paused) { mt.textContent = 'Partida Pausada'; mde.textContent = 'Com a Goles dominada, segure o botão de ação/Espaço para carregar a barra de força (passe curto ou lançamento longo) e solte para arremessar. Pomo vale +3 pts.'; mb.textContent = 'Continuar'; md.style.display = 'flex'; }
-      else md.style.display = 'none';
+      if (paused) {
+        syncPausePanel();
+        mt.textContent = 'Partida Pausada';
+        mde.textContent = 'Arraste a alavanca direita para mirar e dosar a força do passe ou arremesso. Pomo vale +3 pts.';
+        mb.textContent = 'Continuar';
+        md.style.display = 'flex';
+      } else {
+        md.style.display = 'none';
+      }
     });
     mb.addEventListener('click', () => { if (over) init(1); else { paused = 0; pb.textContent = 'II'; md.style.display = 'none'; } });
     document.getElementById('rst').addEventListener('click', () => init(1));
-
     function init(rst) {
       if (rst) { score = { red: 0, blue: 0 }; uHud(); }
-      paused = 0; over = 0; pb.textContent = 'II'; md.style.display = 'none'; document.getElementById('sn-st').textContent = 'Em voo';
+      paused = 0; over = 0; pb.textContent = 'II'; md.style.display = 'none';
+      const snSt = document.getElementById('sn-st'); if (snSt) snSt.textContent = 'Em voo';
       const r = [
         { t: 'red', r: 'keeper', l: 'G', x: P.x - 960, y: P.y, o: 0 }, { t: 'red', r: 'chaser', l: 'A', x: P.x - 170, y: P.y, o: 0 },
         { t: 'red', r: 'chaser', l: 'A', x: P.x - 250, y: P.y - 240, o: -230 }, { t: 'red', r: 'chaser', l: 'A', x: P.x - 250, y: P.y + 240, o: 230 },
@@ -642,16 +735,19 @@
       ];
       sn = { x: P.x + 120, y: P.y - P.ry - 90, vx: 4.2, vy: 2.1, rad: 5, wa: Math.random() * 6.28, tr: [] };
       const me = pls.find(p => p.u) || pls[0]; cam.x = me.x; cam.y = me.y;
-
-      //MODO TESTE
-      //pls = pls.filter(p => p.r !== 'chaser' || p.u);
     }
     function rstQf() { qf = { x: P.x, y: P.y, px: P.x, py: P.y, vx: 0, vy: 0, rad: 19, ang: 0, kcd: 0, own: null, relAng: 0, passTo: null, passT: 0 }; }
-    function uHud() { document.getElementById('sc-r').textContent = score.red; document.getElementById('sc-b').textContent = score.blue; }
+    function uHud() {
+      document.getElementById('sc-r').textContent = score.red;
+      document.getElementById('sc-b').textContent = score.blue;
+      syncPausePanel();
+    }
     function end(msg) {
-      over = 1; document.getElementById('sn-st').textContent = 'Capturado!';
+      over = 1;
+      const snSt = document.getElementById('sn-st'); if (snSt) snSt.textContent = 'Capturado!';
+      syncPausePanel();
       mt.textContent = score.red > score.blue ? '🏆 Grifinória Venceu!' : score.blue > score.red ? '🏆 Corvinal Venceu!' : 'Empate!';
-      mde.textContent = `${msg} Placar: Grifinória ${score.red} x ${score.blue} Corvinal.`; mb.textContent = 'Jogar Novamente'; md.style.display = 'flex';
+      mde.textContent = msg + ' Placar: Grifinória ' + score.red + ' x ' + score.blue + ' Corvinal.'; mb.textContent = 'Jogar Novamente'; md.style.display = 'flex';
     }
     function oval(o, rx, ry, b = .8) {
       const dx = o.x - P.x, dy = o.y - P.y, n = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
@@ -664,7 +760,6 @@
     function keepBox(p) {
       const gx = p.t === 'red' ? P.x - P.rx : P.x + P.rx;
       const dx = p.x - gx, dy = p.y - P.y, d = Math.hypot(dx, dy);
-      // Faixa interna: o Artilheiro para em KR, e o Goleiro avança no máximo até KR - 72
       const keeperMaxR = KR - 82 - p.rad;
       if (d > keeperMaxR && d > 0) {
         const a = Math.atan2(dy, dx);
@@ -675,6 +770,7 @@
       }
       oval(p, P.rx - p.rad, P.ry - p.rad, .5);
     }
+
     function blockChaserBox(p) {
       [P.x - P.rx, P.x + P.rx].forEach(gx => {
         const dx = p.x - gx, dy = p.y - P.y, d = Math.hypot(dx, dy);
