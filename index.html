@@ -520,23 +520,54 @@
     document.getElementById('role-sel').addEventListener('change', e => { role = e.target.value; uLabels(); init(0); });
     document.querySelectorAll('.db').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.db').forEach(x => x.classList.remove('on')); b.classList.add('on'); diff = b.dataset.d; }));
 
-    // Botão de Tela Cheia (Fullscreen) no canto superior direito
+    // Botão de Tela Cheia + Rotação Paisagem (Landscape) no canto superior direito
     const fsBtn = document.createElement('button');
     fsBtn.id = 'fs-btn';
+    fsBtn.type = 'button';
     fsBtn.innerHTML = '⛶';
-    fsBtn.title = 'Tela Cheia';
-    fsBtn.style.cssText = 'position:fixed;top:56px;right:14px;z-index:45;width:38px;height:38px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(15,23,42,.78);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);';
-    fsBtn.addEventListener('click', () => {
+    fsBtn.title = 'Tela Cheia (Deitado)';
+    fsBtn.style.cssText = 'position:fixed;top:56px;right:14px;z-index:9999;width:42px;height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.4);background:rgba(15,23,42,.85);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;';
+
+    async function toggleFullscreen(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
       const el = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+
+      if (!isFs) {
+        try {
+          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+          else if (el.msRequestFullscreen) await el.msRequestFullscreen();
+
+          // Gira automaticamente para deitado (landscape) mesmo se o celular estiver em pé
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape').catch(() => { });
+          }
+          fsBtn.innerHTML = '✕';
+          setTimeout(rsz, 120);
+        } catch (err) {
+          // Fallback para iPhone/Safari que bloqueia API de Fullscreen em abas comuns
+          ban = { t: 'No iPhone: Compartilhar → Adicionar à Tela de Início', c: '#38bdf8', tm: 180 };
+        }
       } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        try {
+          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) await document.msExitFullscreen();
+        } catch (err) { }
+        fsBtn.innerHTML = '⛶';
+        setTimeout(rsz, 120);
       }
+    }
+
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.innerHTML = document.fullscreenElement ? '✕' : '⛶';
+      rsz();
     });
     document.body.appendChild(fsBtn);
+
 
     // Seletor de Posição dentro do Menu de Pausa (troca em tempo real sem zerar o placar)
     const resumeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toLowerCase().includes('continuar'));
