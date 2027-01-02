@@ -520,6 +520,58 @@
     document.getElementById('role-sel').addEventListener('change', e => { role = e.target.value; uLabels(); init(0); });
     document.querySelectorAll('.db').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.db').forEach(x => x.classList.remove('on')); b.classList.add('on'); diff = b.dataset.d; }));
 
+    // Botão de Tela Cheia (Fullscreen) no canto superior direito
+    const fsBtn = document.createElement('button');
+    fsBtn.id = 'fs-btn';
+    fsBtn.innerHTML = '⛶';
+    fsBtn.title = 'Tela Cheia';
+    fsBtn.style.cssText = 'position:fixed;top:56px;right:14px;z-index:45;width:38px;height:38px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(15,23,42,.78);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);';
+    fsBtn.addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    });
+    document.body.appendChild(fsBtn);
+
+    // Seletor de Posição dentro do Menu de Pausa (troca em tempo real sem zerar o placar)
+    const resumeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toLowerCase().includes('continuar'));
+    const pauseBox = resumeBtn ? resumeBtn.parentElement : null;
+    if (pauseBox && !document.getElementById('pause-role')) {
+      const pWrap = document.createElement('div');
+      pWrap.style.cssText = 'margin:14px 0 18px;display:flex;flex-direction:column;gap:6px;align-items:center;';
+      pWrap.innerHTML = `
+        <label for="pause-role" style="font-size:13px;color:#334155;font-weight:700;">Trocar Posição:</label>
+        <select id="pause-role" style="padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;outline:none;">
+          <option value="chaser">Artilheiro (A)</option>
+          <option value="beater">Batedor (B)</option>
+          <option value="keeper">Goleiro (G)</option>
+          <option value="seeker">Apanhador (P)</option>
+        </select>
+      `;
+      pauseBox.insertBefore(pWrap, resumeBtn);
+
+      const pSel = document.getElementById('pause-role');
+      const mainSel = document.getElementById('role-sel');
+      pSel.value = role;
+
+      mainSel.addEventListener('change', () => { pSel.value = role; });
+      pSel.addEventListener('change', e => {
+        role = e.target.value;
+        mainSel.value = role;
+        uLabels();
+
+        const curMe = pls.find(p => p.u);
+        if (curMe) { curMe.u = 0; curMe.l = curMe.r === 'chaser' ? 'A' : curMe.r === 'beater' ? 'B' : curMe.r === 'keeper' ? 'G' : 'P'; }
+        const nextMe = pls.find(p => p.t === 'red' && p.r === role);
+        if (nextMe) { nextMe.u = 1; nextMe.l = 'V'; }
+      });
+    }
+
 
     const pb = document.getElementById('pause'), md = document.getElementById('modal'), mt = document.getElementById('m-t'), mde = document.getElementById('m-d'), mb = document.getElementById('m-b');
     pb.addEventListener('click', () => {
